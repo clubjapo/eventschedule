@@ -42,6 +42,12 @@ class ClubJapoDiscourseConnectTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_clubjapo_homepage_opens_the_public_clubjapo_schedule(): void
+    {
+        $this->get('/')
+            ->assertRedirect(route('role.view_guest', ['subdomain' => 'yptzpslg'], absolute: false));
+    }
+
     public function test_nonce_cannot_be_replayed(): void
     {
         $url = $this->callbackUrl('42', 'member@clubjapo.test', 'member');

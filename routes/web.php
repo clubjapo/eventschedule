@@ -1640,7 +1640,15 @@ if (config('app.is_nexus')) {
     }
 } else {
     // Non-nexus: redirect marketing URLs to home (/events) or login
-    Route::get('/', fn () => redirect()->route('login'));
+    Route::get('/', function () {
+        if (config('clubjapo.enabled')) {
+            return redirect()->route('role.view_guest', [
+                'subdomain' => config('clubjapo.home_schedule'),
+            ]);
+        }
+
+        return redirect()->route('login');
+    });
     Route::get('/features', fn () => redirect()->route('home'));
     Route::get('/pricing', fn () => redirect()->route('home'));
     Route::get('/about', fn () => redirect()->route('home'));
