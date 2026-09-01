@@ -60,6 +60,7 @@
              env(safe-area-inset-bottom) is 0 on desktop, so the rail is unaffected. --}}
         style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
 
+        @if (! config('app.single_domain'))
         {{-- User guide. Keeps the js-help-link hook so the delegated anchor-map driver in
              layouts/navigation.blade.php keeps retargeting it per section and tab. --}}
         <a href="{{ \App\Utils\HelpUtils::getDocUrl() }}" target="_blank" rel="noopener noreferrer"
@@ -107,6 +108,7 @@
             </svg>
             <span class="sidebar-tip absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium" aria-hidden="true">{{ __('messages.about') }}</span>
         </button>
+        @endif
 
         {{-- Theme. All three glyphs ship inline with the inactive two hidden, so the icon can
              track the active mode (as the Flutter footer's does) without building SVG in JS.
