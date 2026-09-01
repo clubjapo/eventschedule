@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureSelfhostSetup;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleBotTraffic;
+use App\Http\Middleware\RequireClubJapoAdmin;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\ResolveCustomDomain;
 use App\Http\Middleware\SanitizeUserAgent;
@@ -93,6 +94,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'guest' => RedirectIfAuthenticated::class,
             'admin' => EnsureUserIsAdmin::class,
+            'clubjapo.admin' => RequireClubJapoAdmin::class,
             'throttle' => \App\Http\Middleware\ThrottleRequests::class,
             'app_subdomain' => \App\Http\Middleware\RedirectToAppSubdomain::class,
         ]);

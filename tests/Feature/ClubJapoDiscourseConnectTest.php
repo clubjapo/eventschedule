@@ -25,7 +25,7 @@ class ClubJapoDiscourseConnectTest extends TestCase
     {
         $response = $this->get($this->callbackUrl('42', 'member@clubjapo.test', 'member'));
 
-        $response->assertRedirect(route('home', absolute: false));
+        $response->assertRedirect(route('clubjapo.access.pending', absolute: false));
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'discourse_user_id' => '42',
@@ -46,7 +46,7 @@ class ClubJapoDiscourseConnectTest extends TestCase
     {
         $url = $this->callbackUrl('42', 'member@clubjapo.test', 'member');
 
-        $this->get($url)->assertRedirect(route('home', absolute: false));
+        $this->get($url)->assertRedirect(route('clubjapo.access.pending', absolute: false));
         $this->post(route('logout'));
         $this->get($url)->assertRedirect(route('login'));
         $this->assertDatabaseCount('users', 1);
@@ -74,6 +74,24 @@ class ClubJapoDiscourseConnectTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_regular_clubjapo_member_cannot_access_the_organizer_application(): void
+    {
+        $member = User::factory()->create(['is_admin' => false]);
+
+        $this->actingAs($member)
+            ->get(route('home'))
+            ->assertRedirect(route('clubjapo.access.pending', absolute: false));
+    }
+
+    public function test_clubjapo_administrator_can_access_the_organizer_application(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertRedirect(route('getting-started', absolute: false));
     }
 
     private function callbackUrl(string $externalId, string $email, string $username, ?string $signature = null): string

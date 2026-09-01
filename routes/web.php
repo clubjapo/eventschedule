@@ -435,7 +435,13 @@ Route::post('/feedback/{event_id}/{secret}', [FeedbackController::class, 'store'
 // jobs generate URLs from APP_URL (the bare marketing host), which is why ProcessBackupExport
 // forces the root to app_url(), so any future route('tickets') in a mailable would silently
 // become a marketing redirect. Not worth it for a page averaging position 23.
-Route::middleware(['auth', 'verified', 'app_subdomain'])->group(function () {
+// ClubJapo members may authenticate to view public agendas, but the organiser
+// application is administrator-only until the member rollout is enabled.
+Route::middleware(['auth', 'verified', 'app_subdomain'])->get('/access-pending', function () {
+    return view('clubjapo.access-pending');
+})->name('clubjapo.access.pending');
+
+Route::middleware(['auth', 'verified', 'app_subdomain', 'clubjapo.admin'])->group(function () {
     Route::get('/event', [EventController::class, 'createDefault'])->name('event.create_default');
     Route::get('/dashboard', [HomeController::class, 'home'])->name('home');
     Route::get('/dashboard/api/calendar-events', [HomeController::class, 'calendarEvents'])->name('home.calendar_events');
