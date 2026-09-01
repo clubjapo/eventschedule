@@ -19,14 +19,10 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(Request $request)
+    public function create()
     {
-        // After an explicit local logout, leave the user on the sign-in screen
-        // rather than immediately starting another Discourse Connect round-trip.
-        // Their forum session remains intact, but they choose when to use it again.
-        if (config('clubjapo.enabled') && ! $request->boolean('signed_out')) {
-            return redirect()->route('auth.clubjapo');
-        }
+        // ClubJapo SSO is deliberately user-initiated from the sign-in screen.
+        // Opening the app must never begin an authentication round-trip on its own.
 
         if (! config('app.hosted') && (selfhost_needs_setup() || ! User::exists())) {
             return redirect()->route('sign_up');
