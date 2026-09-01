@@ -441,7 +441,7 @@ Route::middleware(['auth', 'verified', 'app_subdomain'])->get('/access-pending',
     return view('clubjapo.access-pending');
 })->name('clubjapo.access.pending');
 
-Route::middleware(['auth', 'verified', 'app_subdomain', 'clubjapo.admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'app_subdomain'])->group(function () {
     Route::get('/event', [EventController::class, 'createDefault'])->name('event.create_default');
     Route::get('/dashboard', [HomeController::class, 'home'])->name('home');
     Route::get('/dashboard/api/calendar-events', [HomeController::class, 'calendarEvents'])->name('home.calendar_events');
