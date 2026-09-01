@@ -652,7 +652,7 @@
         @include('partials.promo-slot')
     @endif
 
-    @if (! request()->embed && config('app.hosted') && $role->showBranding())
+    @if (! config('clubjapo.enabled') && ! request()->embed && config('app.hosted') && $role->showBranding())
     <footer class="bg-gray-800">
       <div class="container mx-auto relative flex flex-row justify-center items-center py-5 px-5">
         <!-- Per the AAL license, please do not remove the link to Event Schedule -->
