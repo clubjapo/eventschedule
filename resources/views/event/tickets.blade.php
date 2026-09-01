@@ -1199,9 +1199,9 @@
         @endif
 
         @if (! auth()->check() && config('clubjapo.enabled'))
-        <div class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-            <span>¿Ya eres usuario del foro?</span>
-            <a href="{{ route('auth.clubjapo', ['return_to' => request()->getRequestUri()]) }}" class="ms-1 font-semibold text-red-700 hover:underline dark:text-red-400">Entrar con ClubJapo</a>
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-5 text-center text-base text-gray-800 dark:border-red-900/60 dark:bg-gray-800 dark:text-gray-100">
+            <p class="font-semibold">¿Ya eres usuario del foro?</p>
+            <a href="{{ route('auth.clubjapo', ['return_to' => request()->getRequestUri()]) }}" class="mt-3 inline-flex items-center justify-center rounded-lg bg-red-700 px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 dark:focus:ring-offset-gray-800">Entrar con ClubJapo</a>
         </div>
         @endif
 
