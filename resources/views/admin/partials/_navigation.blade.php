@@ -109,9 +109,11 @@
                             @lang('messages.domains')
                             <x-nav-badge :badge="$tabBadges['domains'] ?? null" />
                         </a>
-                        <a href="{{ route('admin.referrals') }}" class="{{ $active === 'referrals' ? $dropdownItemActive : $dropdownItem }}">
-                            @lang('messages.referrals')
-                        </a>
+                        @if (! config('app.single_domain'))
+                            <a href="{{ route('admin.referrals') }}" class="{{ $active === 'referrals' ? $dropdownItemActive : $dropdownItem }}">
+                                @lang('messages.referrals')
+                            </a>
+                        @endif
                         @endif
                         <a href="{{ route('admin.newsletters.index') }}" class="{{ $active === 'newsletters' ? $dropdownItemActive : $dropdownItem }}">
                             @lang('messages.newsletters')

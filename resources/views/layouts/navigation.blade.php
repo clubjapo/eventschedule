@@ -229,7 +229,7 @@
                 </li>
                 @endif
 
-                @if (config('app.hosted'))
+                @if (config('app.hosted') && ! config('app.single_domain'))
                 <li>
                     <a href="{{ route('referrals') }}"
                         class="dark-nav-hover group flex gap-x-4 items-center rounded-lg p-2 text-lg font-semibold leading-6 text-gray-400 hover:text-white {{ request()->is('referrals') ? 'dark-nav-active text-white' : '' }}">

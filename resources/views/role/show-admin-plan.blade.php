@@ -384,7 +384,7 @@
     @endif
 </div>
 
-@if (config('app.hosted'))
+@if (config('app.hosted') && ! config('app.single_domain'))
 <div class="pt-5 container mx-auto">
     <div class="ap-card rounded-xl shadow-md p-8 border border-gray-100">
         <div class="flex items-start gap-4">
