@@ -1883,6 +1883,12 @@
             @{{ seatsBlockedReason }}
         </p>
 
+        @if (config('clubjapo.enabled'))
+        <p class="mt-4 text-center text-xs leading-5 text-gray-500 dark:text-gray-400">
+            Al continuar, aceptas los <a href="{{ policy_url('terms') }}" target="_blank" rel="noopener" class="underline hover:text-gray-700 dark:hover:text-gray-200">Términos de servicio de ClubJapo</a>.
+        </p>
+        @endif
+
         <div v-if="!isAllSoldOut" class="flex flex-wrap justify-end items-center pt-2 gap-x-4 gap-y-2">
             @if (! request()->embed)
             <button type="button" @click="hideForm" class="mt-4 whitespace-nowrap px-6 py-3 text-lg font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-all duration-200 hover:scale-105">
