@@ -1,4 +1,4 @@
-<x-app-guest-layout page-title="ClubJapo Eventos">
+<x-auth-layout>
     <div class="w-full text-center">
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">ClubJapo Eventos</h1>
         <p class="mt-4 text-gray-600 dark:text-gray-400">
@@ -11,4 +11,4 @@
             </button>
         </form>
     </div>
-</x-app-guest-layout>
+</x-auth-layout>
