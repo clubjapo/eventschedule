@@ -31,6 +31,10 @@ return [
     'sentry_js_dsn' => env('SENTRY_JS_DSN', 'https://js.sentry-cdn.com/e40010dda2802390fc7a031a3db09b63.min.js'),
 
     'hosted' => (bool) env('IS_HOSTED', false),
+
+    // A hosted installation normally uses app.{base-domain} for its dashboard.
+    // ClubJapo exposes Event Schedule on one dedicated hostname instead.
+    'single_domain' => (bool) env('SINGLE_DOMAIN', false),
     // Selfhost only: lift the single-user restriction so visitors can create accounts.
     // Hosted installs always allow registration. See public_registration_enabled().
     'allow_registration' => (bool) env('ALLOW_REGISTRATION', false),

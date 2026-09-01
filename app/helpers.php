@@ -637,6 +637,10 @@ if (! function_exists('app_url')) {
             return url($path);
         }
 
+        if (config('app.single_domain')) {
+            return rtrim(config('app.url'), '/').'/'.ltrim($path, '/');
+        }
+
         return 'https://app.'._base_domain().$path;
     }
 }

@@ -10,7 +10,7 @@ class RedirectToAppSubdomain
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('app.is_testing') || config('app.env') === 'local' || ! config('app.hosted')) {
+        if (config('app.is_testing') || config('app.env') === 'local' || ! config('app.hosted') || config('app.single_domain')) {
             return $next($request);
         }
 
