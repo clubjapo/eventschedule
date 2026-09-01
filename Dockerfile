@@ -25,5 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libfreetype6-de
 COPY --from=dependencies /app/vendor ./vendor
 COPY . .
 COPY --from=assets /app/public/build ./public/build
-RUN chown -R www-data:www-data storage bootstrap/cache && chmod +x docker/cloud-run-entrypoint.sh
+RUN mkdir -p storage/logs storage/app/temp storage/framework/cache/data storage/framework/sessions \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod +x docker/cloud-run-entrypoint.sh
 ENTRYPOINT ["docker/cloud-run-entrypoint.sh"]

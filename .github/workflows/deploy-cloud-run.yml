@@ -1,0 +1,45 @@
+name: Deploy ClubJapo Events
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment name
+        required: true
+        default: production
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # Configure these three repository variables after creating the dedicated WIF provider.
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push immutable image
+        run: |
+          IMAGE="${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPOSITORY }}/eventschedule:${{ github.sha }}"
+          gcloud builds submit --tag "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Run migrations before serving the revision
+        run: |
+          gcloud run jobs update eventschedule-migrate --image "$IMAGE" --region "${{ vars.GCP_REGION }}"
+          gcloud run jobs execute eventschedule-migrate --region "${{ vars.GCP_REGION }}" --wait
+
+      - name: Deploy web service and scheduler job
+        run: |
+          gcloud run deploy eventschedule-web --image "$IMAGE" --region "${{ vars.GCP_REGION }}"
+          gcloud run jobs update eventschedule-scheduler --image "$IMAGE" --region "${{ vars.GCP_REGION }}"
