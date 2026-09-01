@@ -335,7 +335,14 @@
             @endif
         </div>
     @else
-    <form action="{{ route('event.rsvp', ['subdomain' => $subdomain]) }}" method="post" v-on:submit="validateForm">
+    @if (! auth()->check() && config('clubjapo.enabled'))
+    <div class="rounded-2xl border border-red-900/50 bg-zinc-950 p-6 text-center text-white shadow-2xl">
+        <h2 class="text-xl font-bold">Inicia sesión para reservar</h2>
+        <p class="mt-2 text-sm leading-6 text-zinc-300">Las reservas de ClubJapo están disponibles para usuarios registrados en el foro.</p>
+        <a href="{{ route('auth.clubjapo', ['return_to' => request()->getRequestUri()]) }}" class="mt-5 inline-flex items-center justify-center rounded-lg bg-red-700 px-6 py-3 text-base font-bold text-white shadow-sm transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-zinc-950">Entrar con ClubJapo</a>
+    </div>
+    @endif
+    <form action="{{ route('event.rsvp', ['subdomain' => $subdomain]) }}" method="post" v-on:submit="validateForm" class="{{ ! auth()->check() && config('clubjapo.enabled') ? 'hidden' : '' }}">
         @csrf
         <input type="hidden" name="event_id" value="{{ \App\Utils\UrlUtils::encodeId($event->id) }}">
         <input type="hidden" name="event_date" value="{{ $date ?? $event->saleEventDateFromStartsAt() }}">

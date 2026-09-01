@@ -1102,6 +1102,13 @@ class TicketController extends Controller
 
     public function checkout(TicketCheckoutRequest $request, $subdomain)
     {
+        // ClubJapo events remain publicly browsable, but a booking is tied to a
+        // forum identity. Keep this server-side as well as in the modal so a
+        // crafted checkout POST cannot create an anonymous order.
+        if (config('clubjapo.enabled') && ! auth()->check()) {
+            abort(403);
+        }
+
         // Honeypot. withInput() matters: a bare back() on a false positive returns the
         // buyer to an emptied form with no explanation, and the next click looks dead.
         if (HoneypotUtils::isTripped($request)) {
@@ -2228,6 +2235,10 @@ class TicketController extends Controller
 
     public function rsvp(Request $request, $subdomain)
     {
+        if (config('clubjapo.enabled') && ! auth()->check()) {
+            abort(403);
+        }
+
         // Honeypot. See checkout() for why this returns the input.
         if (HoneypotUtils::isTripped($request)) {
             return back()->withInput()->with('error', __('messages.invalid_request'));
