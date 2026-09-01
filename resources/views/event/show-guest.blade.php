@@ -634,7 +634,7 @@
              the footer strip, so the two cannot disagree. It used to read
              `! $event->isPro()`, which is true when any schedule on the bill is paid - so a
              free curator's page dropped this card while still carrying the strip. --}}
-        @if ($role->showBranding())
+        @if ($role->showBranding() && ! config('clubjapo.enabled'))
         <div class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm sm:rounded-2xl p-5 flex flex-col gap-6 {{ $role->isRtl() ? 'rtl' : '' }}">
           <p class="text-base leading-snug font-semibold text-gray-900 dark:text-gray-100">
             {{ __('messages.create_your_own_event_schedule') }}
