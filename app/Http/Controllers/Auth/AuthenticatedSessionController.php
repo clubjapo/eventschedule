@@ -19,9 +19,12 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create()
+    public function create(Request $request)
     {
-        if (config('clubjapo.enabled')) {
+        // After an explicit local logout, leave the user on the sign-in screen
+        // rather than immediately starting another Discourse Connect round-trip.
+        // Their forum session remains intact, but they choose when to use it again.
+        if (config('clubjapo.enabled') && ! $request->boolean('signed_out')) {
             return redirect()->route('auth.clubjapo');
         }
 
@@ -108,6 +111,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login', ['signed_out' => 1]);
     }
 }
