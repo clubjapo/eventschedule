@@ -18,7 +18,7 @@ FROM php:8.3-apache-bookworm
 WORKDIR /var/www/html
 RUN apt-get update && apt-get install -y --no-install-recommends libfreetype6-dev libicu-dev libjpeg62-turbo-dev libpng-dev libzip-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" gd intl pdo_mysql zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath gd intl pdo_mysql zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/* \
     && sed -ri 's!DocumentRoot /var/www/html!DocumentRoot /var/www/html/public!' /etc/apache2/sites-available/000-default.conf
