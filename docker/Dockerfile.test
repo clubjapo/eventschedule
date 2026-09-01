@@ -1,0 +1,6 @@
+FROM eventschedule-clubjapo:check
+
+COPY --from=composer:2.7 /usr/bin/composer /usr/local/bin/composer
+RUN composer install --no-scripts --no-interaction --no-progress \
+    --ignore-platform-req=ext-gd --ignore-platform-req=ext-intl --ignore-platform-req=ext-bcmath
+COPY tests /var/www/html/tests
