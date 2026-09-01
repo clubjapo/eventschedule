@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AssetController extends Controller
 {
     /** Serve only objects from the dedicated public-assets bucket via the application domain. */
-    public function show(string $path): Response
+    public function show(string $path): StreamedResponse
     {
         abort_unless(config('filesystems.default') === 'gcs' && $path !== '' && ! str_contains($path, '..'), 404);
 
