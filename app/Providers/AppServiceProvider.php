@@ -19,6 +19,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use League\Flysystem\Filesystem;
 use League\Flysystem\GoogleCloudStorage\GoogleCloudStorageAdapter;
+use League\Flysystem\GoogleCloudStorage\UniformBucketLevelAccessVisibility;
 use URL;
 
 class AppServiceProvider extends ServiceProvider
@@ -80,7 +81,10 @@ class AppServiceProvider extends ServiceProvider
             ]));
             $adapter = new GoogleCloudStorageAdapter(
                 $client->bucket($config['bucket']),
-                $config['prefix'] ?? ''
+                $config['prefix'] ?? '',
+                // The production bucket uses uniform bucket-level access, so objects
+                // inherit IAM and the adapter must not try to set legacy object ACLs.
+                new UniformBucketLevelAccessVisibility()
             );
 
             return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
