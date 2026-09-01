@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminLegalController;
 use App\Http\Controllers\AdminNewsletterController;
 use App\Http\Controllers\AdminTranslationController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\Api\ApiSettingsController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\AppointmentController;
@@ -60,6 +61,10 @@ use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/robots.txt', [AppController::class, 'robots']);
+Route::get('/assets/{path}', [AssetController::class, 'show'])
+    ->where('path', '.*')
+    ->name('assets.show')
+    ->withoutMiddleware('web');
 
 if (config('app.hosted') && ! config('app.is_testing')) {
     if (config('app.env') != 'local') {

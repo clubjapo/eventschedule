@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\EncryptedString;
 use App\Notifications\VerifyEmail as CustomVerifyEmail;
 use App\Services\DemoService;
+use App\Utils\ImageUtils;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -634,13 +635,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return $value;
         }
 
-        if (config('app.hosted') && config('filesystems.default') == 'do_spaces') {
-            return 'https://eventschedule.nyc3.cdn.digitaloceanspaces.com/'.$value;
-        } elseif (in_array(config('filesystems.default'), ['local', 'public'])) {
-            return url('/storage/'.$value);
-        } else {
-            return $value;
-        }
+        return ImageUtils::storedUrl($value);
     }
 
     public function isAdmin(): bool

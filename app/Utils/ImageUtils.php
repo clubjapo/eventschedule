@@ -131,6 +131,12 @@ class ImageUtils
             return 'https://eventschedule.nyc3.cdn.digitaloceanspaces.com/'.$value;
         }
 
+        // The GCS bucket is deliberately private. Assets are served through the
+        // application's narrowly scoped proxy route rather than made public.
+        if (config('filesystems.default') === 'gcs') {
+            return rtrim(config('filesystems.disks.gcs.url'), '/').'/'.ltrim($value, '/');
+        }
+
         if (in_array(config('filesystems.default'), ['local', 'public'])) {
             return url('/storage/'.$value);
         }

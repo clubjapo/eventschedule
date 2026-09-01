@@ -7,6 +7,7 @@ use App\Jobs\SyncEventToGoogleCalendar;
 use App\Jobs\SyncEventToMicrosoftCalendar;
 use App\Services\TicketVolumeDiscount;
 use App\Utils\EventTextGenerator;
+use App\Utils\ImageUtils;
 use App\Utils\MarkdownUtils;
 use App\Utils\MoneyUtils;
 use App\Utils\TextUtils;
@@ -2977,18 +2978,7 @@ class Event extends Model
             return '';
         }
 
-        // Handle demo images in public/images/demo/
-        if (str_starts_with($value, 'demo_')) {
-            return url('/images/demo/'.$value);
-        }
-
-        if (config('app.hosted') && config('filesystems.default') == 'do_spaces') {
-            return 'https://eventschedule.nyc3.cdn.digitaloceanspaces.com/'.$value;
-        } elseif (in_array(config('filesystems.default'), ['local', 'public'])) {
-            return url('/storage/'.$value);
-        } else {
-            return $value;
-        }
+        return ImageUtils::storedUrl($value);
     }
 
     public function getAgendaImageUrlAttribute($value)
@@ -2997,18 +2987,7 @@ class Event extends Model
             return '';
         }
 
-        // Handle demo images in public/images/demo/
-        if (str_starts_with($value, 'demo_')) {
-            return url('/images/demo/'.$value);
-        }
-
-        if (config('app.hosted') && config('filesystems.default') == 'do_spaces') {
-            return 'https://eventschedule.nyc3.cdn.digitaloceanspaces.com/'.$value;
-        } elseif (in_array(config('filesystems.default'), ['local', 'public'])) {
-            return url('/storage/'.$value);
-        } else {
-            return $value;
-        }
+        return ImageUtils::storedUrl($value);
     }
 
     public function getOtherRole($subdomain)

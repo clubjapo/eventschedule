@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasFanSubmitter;
+use App\Utils\ImageUtils;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -44,13 +45,7 @@ class EventPhoto extends Model
             return '';
         }
 
-        if (config('app.hosted') && config('filesystems.default') == 'do_spaces') {
-            return 'https://eventschedule.nyc3.cdn.digitaloceanspaces.com/'.$value;
-        } elseif (in_array(config('filesystems.default'), ['local', 'public'])) {
-            return url('/storage/'.$value);
-        } else {
-            return $value;
-        }
+        return ImageUtils::storedUrl($value);
     }
 
     public function event()
