@@ -21,6 +21,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function create()
     {
+        if (config('clubjapo.enabled')) {
+            return redirect()->route('auth.clubjapo');
+        }
+
         if (! config('app.hosted') && (selfhost_needs_setup() || ! User::exists())) {
             return redirect()->route('sign_up');
         }

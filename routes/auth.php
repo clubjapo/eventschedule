@@ -17,6 +17,13 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['app_subdomain', 'guest'])->group(function () {
+    // Keep the public login URL stable, but redirect it to ClubJapo SSO when enabled.
+    Route::get('login', [AuthenticatedSessionController::class, 'create'])
+        ->name('login');
+
+    // In ClubJapo mode no password, registration, recovery, social, or local
+    // two-factor routes are registered. DiscourseConnect is the only entrypoint.
+    if (! config('clubjapo.enabled')) {
     Route::get('sign_up', [RegisteredUserController::class, 'create'])
         ->name('sign_up');
 
@@ -26,9 +33,6 @@ Route::middleware(['app_subdomain', 'guest'])->group(function () {
 
     Route::post('sign_up', [RegisteredUserController::class, 'store'])
         ->middleware('throttle:10,1');
-
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:30,1');
@@ -52,6 +56,7 @@ Route::middleware(['app_subdomain', 'guest'])->group(function () {
 
     Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback'])
         ->name('auth.google.callback');
+    }
 
     Route::get('auth/clubjapo', [ClubJapoDiscourseConnectController::class, 'redirect'])
         ->name('auth.clubjapo')
@@ -61,11 +66,13 @@ Route::middleware(['app_subdomain', 'guest'])->group(function () {
         ->name('auth.clubjapo.callback')
         ->middleware('throttle:20,1');
 
+    if (! config('clubjapo.enabled')) {
     Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'create'])
         ->name('two-factor.challenge');
 
     Route::post('two-factor-challenge', [TwoFactorChallengeController::class, 'store'])
         ->middleware('throttle:5,1');
+    }
 });
 
 Route::middleware('auth')->group(function () {
