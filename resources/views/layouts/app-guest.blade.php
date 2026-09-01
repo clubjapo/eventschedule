@@ -204,8 +204,12 @@
 
     <x-slot name="head">
 
+        {{-- ClubJapo uses its shared icon on every public schedule. --}}
+        @if (config('app.single_domain'))
+            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+            <link rel="apple-touch-icon" href="{{ asset('images/clubjapo-logo.png') }}">
         {{-- Use the schedule's logo as the favicon on its guest pages (Pro/Enterprise) --}}
-        @if ($role->isPro() && $role->profile_image_url)
+        @elseif ($role->isPro() && $role->profile_image_url)
             <link rel="icon" href="{{ $role->profile_image_url }}">
             <link rel="apple-touch-icon" href="{{ $role->profile_image_url }}">
         @endif

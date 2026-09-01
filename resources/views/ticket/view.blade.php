@@ -12,8 +12,12 @@
     <x-slot name="head">
         @include('partials.site-head-code')
 
+        {{-- ClubJapo uses its shared icon on every ticket page. --}}
+        @if (config('app.single_domain'))
+            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+            <link rel="apple-touch-icon" href="{{ asset('images/clubjapo-logo.png') }}">
         {{-- Use the schedule's logo as the favicon (Pro/Enterprise); role() is talent-only and may be null --}}
-        @if ($role && $role->isPro() && $role->profile_image_url)
+        @elseif ($role && $role->isPro() && $role->profile_image_url)
             <link rel="icon" href="{{ $role->profile_image_url }}">
             <link rel="apple-touch-icon" href="{{ $role->profile_image_url }}">
         @endif

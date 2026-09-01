@@ -23,7 +23,7 @@
     <title>{{ $title }} - {{ config('app.name') }}</title>
     <meta name="description" content="{{ $title }} - {{ config('app.name') }}">
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" href="{{ asset('images/favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
     {{-- A policy link gets pasted into email and chat often enough to be worth a
          preview card. No image: the social images are generated per marketing page

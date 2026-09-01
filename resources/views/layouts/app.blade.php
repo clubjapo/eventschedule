@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <link rel="icon" href="{{ asset('images/favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     {{-- <link rel="manifest"> and <meta name="theme-color"> are deliberately NOT here. They name
          and colour the site as an app, and this layout is the shell for the guest portal as well
          as the admin portal, so a single value here brands every schedule's site as ours: it made

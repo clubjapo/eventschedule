@@ -16,7 +16,7 @@
     <meta name="twitter:image:alt" content="Event Schedule">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="icon" href="{{ asset('images/favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
     @include('partials.google-analytics')
 
