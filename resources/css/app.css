@@ -497,16 +497,18 @@ html[data-theme="carbon"] select:not([multiple]):not([size]:not([size="1"])) {
     --ap-shadow-auth: 0 24px 60px rgba(0, 0, 0, 0.52);
     --ap-shadow-btn: 0 8px 18px rgba(125, 13, 16, 0.25);
     --ap-white: 247 244 239;
-    --ap-gray-50: 10 10 10;
-    --ap-gray-100: 18 18 18;
-    --ap-gray-200: 48 48 48;
-    --ap-gray-300: 90 90 90;
+    /* The hosted app starts in dark mode. These aliases therefore follow the
+       dark Tailwind ramp: 100–400 are legible ink, 600–900 are surfaces. */
+    --ap-gray-50: 247 244 239;
+    --ap-gray-100: 247 244 239;
+    --ap-gray-200: 225 222 216;
+    --ap-gray-300: 210 207 202;
     --ap-gray-400: 156 153 150;
-    --ap-gray-500: 178 175 171;
-    --ap-gray-600: 210 207 202;
-    --ap-gray-700: 225 222 216;
-    --ap-gray-800: 237 233 227;
-    --ap-gray-900: 247 244 239;
+    --ap-gray-500: 128 125 122;
+    --ap-gray-600: 72 72 72;
+    --ap-gray-700: 48 48 48;
+    --ap-gray-800: 18 18 18;
+    --ap-gray-900: 10 10 10;
     background-color: rgb(var(--ap-bg));
     color: rgb(var(--ap-ink));
 }
