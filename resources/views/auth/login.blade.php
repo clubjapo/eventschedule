@@ -4,9 +4,11 @@
 
     @if (config('clubjapo.enabled'))
     <div class="w-full">
-        <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
-            Has cerrado sesión en ClubJapo Eventos.
-        </p>
+        @if ($signedOut ?? false)
+            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+                Has cerrado sesión en ClubJapo Eventos.
+            </p>
+        @endif
         <a href="{{ route('auth.clubjapo') }}" class="w-full inline-flex items-center justify-center px-4 py-3 bg-red-700 border border-red-700 rounded-md font-semibold text-sm text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-700 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
             Entrar con ClubJapo
         </a>

@@ -19,7 +19,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create()
+    public function create(Request $request)
     {
         // ClubJapo SSO is deliberately user-initiated from the sign-in screen.
         // Opening the app must never begin an authentication round-trip on its own.
@@ -37,7 +37,7 @@ class AuthenticatedSessionController extends Controller
 
         restore_pending_action();
 
-        return view('auth.login');
+        return view('auth.login', ['signedOut' => $request->boolean('signed_out')]);
     }
 
     /**
