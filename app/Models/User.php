@@ -47,6 +47,9 @@ class User extends Authenticatable implements MustVerifyEmail
         // Admin status should only be set explicitly via $user->is_admin = true
         'google_id',
         'google_oauth_id',
+        // Immutable external subject issued by DiscourseConnect. It is only assigned by the
+        // ClubJapo SSO controller, never from a profile request.
+        'discourse_user_id',
         'google_token',
         'google_refresh_token',
         'google_token_expires_at',

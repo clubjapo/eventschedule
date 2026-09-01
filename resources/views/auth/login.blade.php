@@ -42,6 +42,23 @@
         </div>
     </form>
 
+    @if (config('clubjapo.enabled'))
+    <div class="w-full mt-6 mb-4">
+        <div class="relative mb-8">
+            <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+            </div>
+            <div class="relative flex justify-center text-sm">
+                <span class="px-2 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400">{{ __('messages.or') }}</span>
+            </div>
+        </div>
+
+        <a href="{{ route('auth.clubjapo') }}" class="w-full inline-flex items-center justify-center px-4 py-3 bg-red-700 border border-red-700 rounded-md font-semibold text-sm text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-700 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+            Entrar con ClubJapo
+        </a>
+    </div>
+    @endif
+
     @if (config('services.google.client_id'))
     <div class="w-full mt-6 mb-4">
         <div class="relative mb-8">

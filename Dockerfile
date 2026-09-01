@@ -1,0 +1,29 @@
+FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY resources resources
+COPY public public
+COPY vite.config.js tailwind.config.js postcss.config.js ./
+COPY tools tools
+RUN npm run build
+
+FROM composer:2.7 AS dependencies
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction --optimize-autoloader \
+    --ignore-platform-req=ext-gd --ignore-platform-req=ext-intl --ignore-platform-req=ext-bcmath
+
+FROM php:8.3-apache-bookworm
+WORKDIR /var/www/html
+RUN apt-get update && apt-get install -y --no-install-recommends libfreetype6-dev libicu-dev libjpeg62-turbo-dev libpng-dev libzip-dev unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" gd intl pdo_mysql zip \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/* \
+    && sed -ri 's!DocumentRoot /var/www/html!DocumentRoot /var/www/html/public!' /etc/apache2/sites-available/000-default.conf
+COPY --from=dependencies /app/vendor ./vendor
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+RUN chown -R www-data:www-data storage bootstrap/cache && chmod +x docker/cloud-run-entrypoint.sh
+ENTRYPOINT ["docker/cloud-run-entrypoint.sh"]

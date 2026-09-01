@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\ClubJapoDiscourseConnectController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -51,6 +52,14 @@ Route::middleware(['app_subdomain', 'guest'])->group(function () {
 
     Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback'])
         ->name('auth.google.callback');
+
+    Route::get('auth/clubjapo', [ClubJapoDiscourseConnectController::class, 'redirect'])
+        ->name('auth.clubjapo')
+        ->middleware('throttle:10,1');
+
+    Route::get('auth/clubjapo/callback', [ClubJapoDiscourseConnectController::class, 'callback'])
+        ->name('auth.clubjapo.callback')
+        ->middleware('throttle:20,1');
 
     Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'create'])
         ->name('two-factor.challenge');

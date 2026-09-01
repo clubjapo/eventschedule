@@ -64,6 +64,18 @@ return [
             'endpoint' => env('DO_SPACES_ENDPOINT'),
             'visibility' => 'public',
         ],
+
+        // Uses Application Default Credentials. On Cloud Run this is the attached service
+        // account; no downloaded JSON key is needed.
+        'gcs' => [
+            'driver' => 'gcs',
+            'project_id' => env('GOOGLE_CLOUD_PROJECT'),
+            'bucket' => env('GCS_BUCKET'),
+            'prefix' => env('GCS_PATH_PREFIX', ''),
+            'url' => env('GCS_URL'),
+            'visibility' => 'public',
+            'throw' => false,
+        ],
     ],
 
     /*

@@ -7,13 +7,18 @@ use App\Models\Role;
 use App\Policies\EventPolicy;
 use App\Policies\RolePolicy;
 use App\Support\SafeTranslationLoader;
+use Google\Cloud\Storage\StorageClient;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
+use League\Flysystem\Filesystem;
+use League\Flysystem\GoogleCloudStorage\GoogleCloudStorageAdapter;
 use URL;
 
 class AppServiceProvider extends ServiceProvider
@@ -69,6 +74,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Storage::extend('gcs', function ($app, array $config) {
+            $client = new StorageClient(array_filter([
+                'projectId' => $config['project_id'] ?? null,
+            ]));
+            $adapter = new GoogleCloudStorageAdapter(
+                $client->bucket($config['bucket']),
+                $config['prefix'] ?? ''
+            );
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+
         if (! config('app.hosted') && empty(config('app.key'))) {
             Artisan::call('key:generate', ['--force' => true]);
         }

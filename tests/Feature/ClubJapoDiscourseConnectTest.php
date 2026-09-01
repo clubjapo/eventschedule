@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\ClubJapo\Auth\DiscourseConnectService;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ClubJapoDiscourseConnectTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config([
+            'clubjapo.enabled' => true,
+            'clubjapo.base_url' => 'https://foro.clubjapo.com',
+            'clubjapo.secret' => 'test-discourse-connect-secret',
+        ]);
+    }
+
+    public function test_valid_payload_provisions_and_logs_in_a_new_user(): void
+    {
+        $response = $this->get($this->callbackUrl('42', 'member@clubjapo.test', 'member'));
+
+        $response->assertRedirect(route('home', absolute: false));
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'discourse_user_id' => '42',
+            'email' => 'member@clubjapo.test',
+        ]);
+    }
+
+    public function test_invalid_signature_is_rejected(): void
+    {
+        $url = $this->callbackUrl('42', 'member@clubjapo.test', 'member', '0'.str_repeat('0', 63));
+
+        $this->get($url)->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_nonce_cannot_be_replayed(): void
+    {
+        $url = $this->callbackUrl('42', 'member@clubjapo.test', 'member');
+
+        $this->get($url)->assertRedirect(route('home', absolute: false));
+        $this->post(route('logout'));
+        $this->get($url)->assertRedirect(route('login'));
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_existing_external_identity_keeps_the_same_account_when_email_changes(): void
+    {
+        $user = User::factory()->create([
+            'discourse_user_id' => '42',
+            'email' => 'before@clubjapo.test',
+        ]);
+
+        $this->get($this->callbackUrl('42', 'after@clubjapo.test', 'member'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'after@clubjapo.test']);
+    }
+
+    public function test_email_collision_with_unlinked_account_is_rejected(): void
+    {
+        User::factory()->create(['email' => 'member@clubjapo.test']);
+
+        $this->get($this->callbackUrl('42', 'member@clubjapo.test', 'member'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    private function callbackUrl(string $externalId, string $email, string $username, ?string $signature = null): string
+    {
+        $start = app(DiscourseConnectService::class)->start(route('auth.clubjapo.callback'));
+        parse_str((string) parse_url($start, PHP_URL_QUERY), $requestQuery);
+        parse_str((string) base64_decode($requestQuery['sso'], true), $requestPayload);
+
+        $sso = base64_encode(http_build_query([
+            'nonce' => $requestPayload['nonce'],
+            'external_id' => $externalId,
+            'email' => $email,
+            'username' => $username,
+        ], '', '&', PHP_QUERY_RFC3986));
+        $signature ??= hash_hmac('sha256', $sso, 'test-discourse-connect-secret');
+
+        return route('auth.clubjapo.callback', ['sso' => $sso, 'sig' => $signature]);
+    }
+}
