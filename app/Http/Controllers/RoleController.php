@@ -4037,7 +4037,17 @@ class RoleController extends Controller
             }
 
             $filename = strtolower('profile_'.Str::random(32).'.'.$extension);
-            $path = $file->storeAs(config('filesystems.default') == 'local' ? '/public' : '/', $filename);
+            try {
+                $path = $file->storeAs(config('filesystems.default') == 'local' ? '/public' : '/', $filename);
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                return back()->withInput()->withErrors(['profile_image' => __('messages.error')]);
+            }
+
+            if ($path === false) {
+                return back()->withInput()->withErrors(['profile_image' => __('messages.error')]);
+            }
 
             $role->profile_image_url = $filename;
 
@@ -5105,7 +5115,17 @@ class RoleController extends Controller
             }
 
             $filename = strtolower('profile_'.Str::random(32).'.'.$extension);
-            $path = $file->storeAs(config('filesystems.default') == 'local' ? '/public' : '/', $filename);
+            try {
+                $path = $file->storeAs(config('filesystems.default') == 'local' ? '/public' : '/', $filename);
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                return back()->withInput()->withErrors(['profile_image' => __('messages.error')]);
+            }
+
+            if ($path === false) {
+                return back()->withInput()->withErrors(['profile_image' => __('messages.error')]);
+            }
 
             $role->profile_image_url = $filename;
 

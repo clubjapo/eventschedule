@@ -74,7 +74,9 @@ return [
             'prefix' => env('GCS_PATH_PREFIX', ''),
             'url' => env('GCS_URL', rtrim(env('APP_URL', ''), '/').'/assets'),
             'visibility' => 'private',
-            'throw' => false,
+            // An unsuccessful object write must never be silently followed by
+            // saving its filename in MySQL; that leaves a permanently broken image.
+            'throw' => true,
         ],
     ],
 
