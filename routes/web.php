@@ -1798,7 +1798,9 @@ if (config('app.is_testing') || config('app.env') == 'local' || ! config('app.ho
 
 // The hosted counterparts of these routes live in the subdomain group near the top of this
 // file; role.view_guest in particular must register before the domain-less "/" routes above.
-if (! config('app.hosted') || config('app.is_testing')) {
+// A single-domain hosted install serves public schedules under /{subdomain}, just like
+// self-hosted mode. Tenant subdomains are intentionally unavailable in that deployment.
+if (! config('app.hosted') || config('app.is_testing') || config('app.single_domain')) {
     Route::get('/{subdomain}/sitemap.xml', [SitemapController::class, 'schedule'])
         ->name('sitemap.schedule')
         ->withoutMiddleware('web');
