@@ -15,8 +15,16 @@ use RuntimeException;
 
 class ClubJapoDiscourseConnectController extends Controller
 {
-    public function redirect(DiscourseConnectService $service): RedirectResponse
+    public function redirect(Request $request, DiscourseConnectService $service): RedirectResponse
     {
+        // A ticket buyer may open the sign-in flow from a public event. Retain
+        // only an app-local path so the callback cannot be turned into an open
+        // redirect by a crafted query string.
+        $returnTo = $request->query('return_to');
+        if (is_string($returnTo) && str_starts_with($returnTo, '/') && ! str_starts_with($returnTo, '//')) {
+            $request->session()->put('url.intended', $returnTo);
+        }
+
         try {
             return redirect()->away($service->start(route('auth.clubjapo.callback')));
         } catch (RuntimeException $exception) {

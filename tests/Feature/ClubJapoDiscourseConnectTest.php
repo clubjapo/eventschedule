@@ -42,6 +42,24 @@ class ClubJapoDiscourseConnectTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_sign_in_can_return_a_ticket_buyer_to_the_public_event(): void
+    {
+        $returnTo = '/yptzpslg/example-event/3uRvsN?buy=1';
+
+        $this->get(route('auth.clubjapo', ['return_to' => $returnTo]))
+            ->assertRedirectContains('https://foro.clubjapo.com/session/sso_provider');
+
+        $this->assertSame($returnTo, session('url.intended'));
+    }
+
+    public function test_sign_in_rejects_an_external_return_url(): void
+    {
+        $this->get(route('auth.clubjapo', ['return_to' => '//attacker.example']))
+            ->assertRedirectContains('https://foro.clubjapo.com/session/sso_provider');
+
+        $this->assertNull(session('url.intended'));
+    }
+
     public function test_clubjapo_homepage_opens_the_public_clubjapo_schedule(): void
     {
         $this->get('/')

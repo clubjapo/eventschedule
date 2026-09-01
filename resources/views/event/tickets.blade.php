@@ -1198,6 +1198,13 @@
         </div>
         @endif
 
+        @if (! auth()->check() && config('clubjapo.enabled'))
+        <div class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+            <span>¿Ya eres usuario del foro?</span>
+            <a href="{{ route('auth.clubjapo', ['return_to' => request()->getRequestUri()]) }}" class="ms-1 font-semibold text-red-700 hover:underline dark:text-red-400">Entrar con ClubJapo</a>
+        </div>
+        @endif
+
         <div v-if="!showGuestForms">
         <div class="mb-6">
             <label for="name" class="text-gray-900 dark:text-gray-100">{{ __('messages.name') . ' *' }}</label>
