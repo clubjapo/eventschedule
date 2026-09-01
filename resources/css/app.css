@@ -543,6 +543,21 @@ html[data-theme="carbon"] select:not([multiple]):not([size]:not([size="1"])) {
     transform: translateY(-3px);
 }
 
+/* Onboarding previously used three semantic blue families (blue, sky and
+   indigo). ClubJapo uses a single red signal instead, so the choices differ by
+   icon rather than by unrelated brand colours. */
+.clubjapo-app .get-started-container [class*="bg-blue-"],
+.clubjapo-app .get-started-container [class*="bg-sky-"],
+.clubjapo-app .get-started-container [class*="bg-indigo-"] {
+    background-color: rgba(229, 35, 37, 0.13) !important;
+}
+
+.clubjapo-app .get-started-container [class*="text-blue-"],
+.clubjapo-app .get-started-container [class*="text-sky-"],
+.clubjapo-app .get-started-container [class*="text-indigo-"] {
+    color: #ff5a5d !important;
+}
+
 .clubjapo-wordmark {
     display: inline-flex;
     align-items: center;
@@ -555,15 +570,16 @@ html[data-theme="carbon"] select:not([multiple]):not([size]:not([size="1"])) {
     display: inline-flex;
     width: 2.5rem;
     height: 2.5rem;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid #e52325;
+    overflow: hidden;
     border-radius: 9999px;
-    color: #f7f4ef;
-    background: radial-gradient(circle at 50% 70%, #e52325 0 10%, transparent 11%), #111;
-    box-shadow: 0 0 0 3px rgba(229, 35, 37, 0.12);
-    font-size: 1.25rem;
-    font-weight: 800;
+    box-shadow: 0 0 0 2px #e52325, 0 0 0 5px rgba(229, 35, 37, 0.12);
+}
+
+.clubjapo-wordmark-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .clubjapo-wordmark-copy {

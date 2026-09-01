@@ -9,6 +9,8 @@
 ])
 
 @php
+    $clubjapo = config('clubjapo.enabled');
+
     // Determine the current step if not provided
     if ($currentStep === null) {
         $user = auth()->user();
@@ -34,7 +36,7 @@
             <div class="flex flex-col items-center">
                 <!-- Step Circle -->
                 <div class="relative">
-                    <div class="w-14 h-14 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-500 ease-out transform hover:scale-110 {{ $stepNumber < $currentStep ? 'bg-gradient-to-br from-green-500 to-green-600 text-white shadow-lg ring-4 ring-green-100 dark:ring-green-900' : ($stepNumber == $currentStep ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg ring-4 ring-blue-100 dark:ring-blue-900 animate-pulse' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-2 border-gray-200 dark:border-gray-700') }}">
+                    <div class="w-14 h-14 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-500 ease-out transform hover:scale-110 {{ $stepNumber < $currentStep ? ($clubjapo ? 'clubjapo-step-complete' : 'bg-gradient-to-br from-green-500 to-green-600 text-white shadow-lg ring-4 ring-green-100 dark:ring-green-900') : ($stepNumber == $currentStep ? ($clubjapo ? 'clubjapo-step-current animate-pulse' : 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg ring-4 ring-blue-100 dark:ring-blue-900 animate-pulse') : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-2 border-gray-200 dark:border-gray-700') }}">
                         @if ($stepNumber < $currentStep)
                             <!-- Checkmark for completed steps -->
                             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -68,7 +70,7 @@
                     
                     <!-- Progress line (except for last step) -->
                     @if ($i < $totalSteps)
-                        <div class="absolute top-7 left-14 w-20 h-1 {{ $stepNumber < $currentStep ? 'bg-gradient-to-r from-green-500 to-green-400' : 'bg-gray-200 dark:bg-gray-700' }} transition-all duration-500 ease-out rounded-full -z-10"></div>
+                        <div class="absolute top-7 left-14 w-20 h-1 {{ $stepNumber < $currentStep ? ($clubjapo ? 'clubjapo-step-progress' : 'bg-gradient-to-r from-green-500 to-green-400') : 'bg-gray-200 dark:bg-gray-700' }} transition-all duration-500 ease-out rounded-full -z-10"></div>
                     @endif
                 </div>
                 
@@ -149,6 +151,24 @@
     animation: pulse-glow 2s infinite;
 }
 
+.clubjapo-step-complete,
+.clubjapo-step-current {
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(229, 35, 37, 0.16), 0 12px 24px rgba(111, 10, 13, 0.35);
+}
+
+.clubjapo-step-complete {
+    background: linear-gradient(135deg, #99191d 0%, #e52325 100%);
+}
+
+.clubjapo-step-current {
+    background: linear-gradient(135deg, #ff4548 0%, #c8171d 100%);
+}
+
+.clubjapo-step-progress {
+    background: linear-gradient(90deg, #e52325 0%, #ff6b6d 100%);
+}
+
 /* Responsive improvements */
 @media (max-width: 640px) {
     .step-indicator {
@@ -175,4 +195,4 @@
     transform: scale(1.1);
     transition: transform 0.2s ease;
 }
-</style> 
+</style>
