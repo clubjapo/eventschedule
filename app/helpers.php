@@ -520,6 +520,10 @@ if (! function_exists('policy_url')) {
             return config('clubjapo.privacy_url');
         }
 
+        if ($type === \App\Models\LegalDocument::TERMS && config('app.single_domain')) {
+            return config('clubjapo.terms_url');
+        }
+
         // Resolved against one index read rather than by calling this helper
         // again for the cookie fallback below, which doubled the cost of the
         // cookie banner on every install that has not written one.

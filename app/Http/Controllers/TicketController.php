@@ -1221,7 +1221,7 @@ class TicketController extends Controller
         // proven shares its owner, currency and payment method with every other leg.
         $event = $legs[0]['event'];
 
-        if (! $user && $request->create_account && config('app.hosted')) {
+        if (! $user && $request->create_account && config('app.hosted') && ! config('clubjapo.enabled')) {
 
             $utmParams = session('utm_params', []);
 
@@ -2296,7 +2296,7 @@ class TicketController extends Controller
             return back()->withInput()->with('error', __('messages.rsvp_unavailable'));
         }
 
-        if (! $user && $request->create_account && config('app.hosted')) {
+        if (! $user && $request->create_account && config('app.hosted') && ! config('clubjapo.enabled')) {
             $request->validate([
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class, new NoFakeEmail],
                 'password' => ['required', 'string', 'min:8'],

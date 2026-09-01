@@ -1212,7 +1212,7 @@
                 v-model="email" required autocomplete="email" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
-            @if (! auth()->check() && config('app.hosted') && ! request()->embed)
+            @if (! auth()->check() && config('app.hosted') && ! config('clubjapo.enabled') && ! request()->embed)
                 <div class="mt-6">
                     <div class="flex items-center">
                         <input id="create_account" name="create_account" type="checkbox"
@@ -1391,7 +1391,7 @@
                     </div>
                 </template>
 
-                @if (! auth()->check() && config('app.hosted') && ! request()->embed)
+                @if (! auth()->check() && config('app.hosted') && ! config('clubjapo.enabled') && ! request()->embed)
                 <div v-if="gIndex === 0" class="mt-3">
                     <div class="flex items-center">
                         <input :id="'create_account_guest'" name="create_account" type="checkbox"
@@ -1953,4 +1953,3 @@
 
     </form>
 </div>
-

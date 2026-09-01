@@ -15,6 +15,8 @@ return [
     // dedicated legal page for the events platform.
     'privacy_url' => env('CLUBJAPO_PRIVACY_URL', 'https://foro.clubjapo.com/privacy'),
 
+    'terms_url' => env('CLUBJAPO_TERMS_URL', 'https://foro.clubjapo.com/tos'),
+
     // The public homepage for the initial ClubJapo rollout. It can later be
     // changed without touching routes when ClubJapo launches its wider portal.
     'home_schedule' => env('CLUBJAPO_HOME_SCHEDULE', 'yptzpslg'),

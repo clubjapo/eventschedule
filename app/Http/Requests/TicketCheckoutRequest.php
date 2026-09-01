@@ -146,7 +146,7 @@ class TicketCheckoutRequest extends FormRequest
 
         $rules['gift_card_code'] = ['nullable', 'string', 'max:20'];
 
-        if (! auth()->user() && $this->create_account && config('app.hosted')) {
+        if (! auth()->user() && $this->create_account && config('app.hosted') && ! config('clubjapo.enabled')) {
             $rules['email'] = ['required', 'string', 'email', 'max:255', 'unique:'.User::class, new NoFakeEmail];
             $rules['password'] = ['required', 'string', 'min:8'];
             $rules['terms'] = ['accepted'];
