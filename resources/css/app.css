@@ -447,6 +447,142 @@ html[data-theme="carbon"] select:not([multiple]):not([size]:not([size="1"])) {
     display: none;
 }
 
+/* ── ClubJapo hosted skin ────────────────────────────────────────────────
+ * Enabled only when the DiscourseConnect integration is active. It deliberately
+ * borrows the visual language of ClubJapo Studio (near-black panels, warm white
+ * type, and one saturated red accent) without changing any functional layout.
+ * The variables are inherited by existing Tailwind utility classes, so the
+ * treatment remains consistent across the dashboard, onboarding and settings.
+ * ─────────────────────────────────────────────────────────────────────── */
+.clubjapo-app {
+    --brand-blue: #e52325;
+    --brand-blue-light: #ff3b3d;
+    --brand-blue-dark: #bd151d;
+    --brand-blue-a10: rgba(229, 35, 37, 0.12);
+    --brand-blue-a20: rgba(229, 35, 37, 0.22);
+    --brand-blue-a30: rgba(229, 35, 37, 0.32);
+    --brand-button-bg-light: #ff3437;
+    --brand-button-bg: #e52325;
+    --brand-button-bg-hover: #bd151d;
+
+    --ap-bg: 10 10 10;
+    --ap-surface: 18 18 18;
+    --ap-surface-alt: 25 25 25;
+    --ap-border: 48 48 48;
+    --ap-border-strong: 72 72 72;
+    --ap-ink: 247 244 239;
+    --ap-ink-2: 210 207 202;
+    --ap-ink-3: 156 153 150;
+    --ap-ink-4: 112 109 106;
+    --ap-rail: 7 7 7;
+    --ap-rail-deep: 3 3 3;
+    --ap-rail-hover: 29 24 24;
+    --ap-rail-active: 55 20 21;
+    --ap-rail-ink: 247 244 239;
+    --ap-rail-ink-2: 156 153 150;
+    --ap-surface-hover: 31 31 31;
+    --ap-surface-active: 37 27 27;
+    --ap-surface-sunken: 7 7 7;
+    --ap-card-from: 25 25 25;
+    --ap-card-mid: 20 20 20;
+    --ap-card-to: 16 16 16;
+    --ap-hairline: rgba(255, 255, 255, 0.10);
+    --ap-tint-1: rgba(255, 255, 255, 0.035);
+    --ap-tint-2: rgba(255, 255, 255, 0.06);
+    --ap-tint-sunken: rgba(0, 0, 0, 0.28);
+    --ap-panel-header: rgba(255, 255, 255, 0.025);
+    --ap-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px rgba(0, 0, 0, 0.22);
+    --ap-shadow-modal: 0 28px 65px rgba(0, 0, 0, 0.62);
+    --ap-shadow-dropdown: 0 18px 38px rgba(0, 0, 0, 0.48);
+    --ap-shadow-auth: 0 24px 60px rgba(0, 0, 0, 0.52);
+    --ap-shadow-btn: 0 8px 18px rgba(125, 13, 16, 0.25);
+    --ap-white: 247 244 239;
+    --ap-gray-50: 10 10 10;
+    --ap-gray-100: 18 18 18;
+    --ap-gray-200: 48 48 48;
+    --ap-gray-300: 90 90 90;
+    --ap-gray-400: 156 153 150;
+    --ap-gray-500: 178 175 171;
+    --ap-gray-600: 210 207 202;
+    --ap-gray-700: 225 222 216;
+    --ap-gray-800: 237 233 227;
+    --ap-gray-900: 247 244 239;
+    background-color: rgb(var(--ap-bg));
+    color: rgb(var(--ap-ink));
+}
+
+.clubjapo-app .sidebar-gradient {
+    background-image: linear-gradient(180deg, #0d0d0d 0%, #030303 100%);
+    border-right: 1px solid rgba(229, 35, 37, 0.28);
+}
+
+.clubjapo-app .header-gradient {
+    background: linear-gradient(90deg, #121212, #0d0d0d);
+    border-bottom-color: rgba(229, 35, 37, 0.28);
+}
+
+.clubjapo-app .dark-nav-active {
+    background: linear-gradient(90deg, rgba(229, 35, 37, 0.27), rgba(229, 35, 37, 0.06));
+    box-shadow: inset 3px 0 0 #e52325;
+}
+
+.clubjapo-app .dark-nav-hover:hover {
+    background: rgba(229, 35, 37, 0.10);
+}
+
+.clubjapo-app .get-started-container {
+    background: linear-gradient(145deg, #1b1b1b, #101010);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+}
+
+.clubjapo-app .get-started-card:hover {
+    background: linear-gradient(150deg, rgba(229, 35, 37, 0.16), rgba(255, 255, 255, 0.025));
+    transform: translateY(-3px);
+}
+
+.clubjapo-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: #f7f4ef;
+    line-height: 1;
+}
+
+.clubjapo-wordmark-mark {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #e52325;
+    border-radius: 9999px;
+    color: #f7f4ef;
+    background: radial-gradient(circle at 50% 70%, #e52325 0 10%, transparent 11%), #111;
+    box-shadow: 0 0 0 3px rgba(229, 35, 37, 0.12);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.clubjapo-wordmark-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.clubjapo-wordmark-copy strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+}
+
+.clubjapo-wordmark-copy small {
+    color: #e52325;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.28em;
+}
+
 /* Flatpickr date picker overrides - reduce excessive padding */
 .flatpickr-months .flatpickr-month {
     overflow: visible;
