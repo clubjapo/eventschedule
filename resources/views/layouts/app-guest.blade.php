@@ -206,7 +206,7 @@
 
         {{-- ClubJapo uses its shared icon on every public schedule. --}}
         @if (config('app.single_domain'))
-            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+            <link rel="icon" href="{{ asset('favicon.ico') }}?v=clubjapo-20260901" sizes="any">
             <link rel="apple-touch-icon" href="{{ asset('images/clubjapo-logo.png') }}">
         {{-- Use the schedule's logo as the favicon on its guest pages (Pro/Enterprise) --}}
         @elseif ($role->isPro() && $role->profile_image_url)
