@@ -60,6 +60,7 @@ class MarkdownUtils
         // CommonMark passed through, stripping <script>, event handlers, iframes,
         // and javascript: URIs while keeping safe formatting and <img>.
         $config = HTMLPurifier_Config::createDefault();
+        self::configurePurifierCache($config);
         $config->set('HTML.TargetBlank', true);
         $config->set('HTML.Nofollow', true);
         $config->set('Attr.AllowedFrameTargets', ['_blank']);
@@ -242,6 +243,7 @@ class MarkdownUtils
         }
 
         $config = HTMLPurifier_Config::createDefault();
+        self::configurePurifierCache($config);
         // Allow common HTML elements for blog content
         $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,a[href|target|rel],ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,pre,code,img[src|alt|width|height],table,thead,tbody,tr,th,td,div,span[style],hr');
         $config->set('HTML.TargetBlank', true);
@@ -254,5 +256,21 @@ class MarkdownUtils
         $purifier = new HTMLPurifier($config);
 
         return $purifier->purify($html);
+    }
+
+    /**
+     * HTMLPurifier defaults to caching definitions beside its vendor files.
+     * Production containers keep those files read-only, so use Laravel's
+     * writable cache directory instead.
+     */
+    private static function configurePurifierCache(HTMLPurifier_Config $config): void
+    {
+        $path = storage_path('framework/cache/htmlpurifier');
+
+        if (! is_dir($path) && ! mkdir($path, 0775, true) && ! is_dir($path)) {
+            throw new \RuntimeException('Unable to create the HTML sanitizer cache directory.');
+        }
+
+        $config->set('Cache.SerializerPath', $path);
     }
 }

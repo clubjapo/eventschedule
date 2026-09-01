@@ -405,6 +405,11 @@ class TranslationOverrideService
 
         if ($this->purifier === null) {
             $config = HTMLPurifier_Config::createDefault();
+            $cachePath = storage_path('framework/cache/htmlpurifier');
+            if (! is_dir($cachePath) && ! mkdir($cachePath, 0775, true) && ! is_dir($cachePath)) {
+                throw new \RuntimeException('Unable to create the HTML sanitizer cache directory.');
+            }
+            $config->set('Cache.SerializerPath', $cachePath);
             $config->set('HTML.Allowed', 'b,strong,i,em,u,a[href|title|target|rel],br');
             $config->set('HTML.TargetBlank', true);
             $config->set('HTML.Nofollow', true);
