@@ -2103,7 +2103,9 @@
              p-6 sm:p-8. Falling through to the partial's default rendered that a second time -
              a card nested in an identical card, blur stacked on blur, and the panel's contents
              inset a further 24-32px from every other block in the column. --}}
-        @include('partials.subscribe-panel', ['panelClass' => 'border-t border-gray-200 dark:border-gray-700 pt-6 -mx-6 sm:-mx-8 px-6 sm:px-8'])
+        @include('partials.subscribe-panel', ['panelClass' => config('clubjapo.enabled')
+            ? 'rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8 text-white shadow-2xl'
+            : 'border-t border-gray-200 dark:border-gray-700 pt-6 -mx-6 sm:-mx-8 px-6 sm:px-8'])
 
         {{-- End of content section --}}
 

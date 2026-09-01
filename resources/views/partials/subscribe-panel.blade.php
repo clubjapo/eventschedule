@@ -17,6 +17,10 @@
 --}}
 @php
     $subscribePanelRole = $role ?? null;
+    $clubJapoPanel = config('clubjapo.enabled');
+    $defaultPanelClass = $clubJapoPanel
+        ? 'rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8 text-white shadow-2xl'
+        : 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm sm:rounded-2xl p-6 sm:p-8';
 @endphp
 
 {{-- Signed-out only. Two reasons, and the second is a repo rule: an account holder should be
@@ -31,11 +35,11 @@
 {{-- Padding lives INSIDE $panelClass, not beside it: the event page includes this within a
      container that already pads, and a hardcoded p-6 sm:p-8 there could only be fought with
      conflicting utilities whose winner is decided by stylesheet order. --}}
-<div v-pre id="subscribe-panel" class="{{ $panelClass ?? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm sm:rounded-2xl p-6 sm:p-8' }}">
-    <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+<div v-pre id="subscribe-panel" class="{{ $panelClass ?? $defaultPanelClass }}">
+    <h2 class="text-lg font-semibold {{ $clubJapoPanel ? 'text-white' : 'text-gray-900 dark:text-gray-100' }}">
         {{ __('messages.subscribe_panel_heading') }}
     </h2>
-    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+    <p class="mt-1 text-sm {{ $clubJapoPanel ? 'text-zinc-300' : 'text-gray-600 dark:text-gray-400' }}">
         {{ __('messages.subscribe_panel_body', ['schedule' => $subscribePanelRole->name]) }}
     </p>
 
@@ -53,13 +57,13 @@
             autocomplete="email"
             value="{{ session('subscribe_email') }}"
             placeholder="{{ __('messages.subscribe_your_email') }}"
-            class="flex-1 min-w-0 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]" />
+            class="flex-1 min-w-0 rounded-md {{ $clubJapoPanel ? 'border-zinc-700 bg-zinc-900 text-white placeholder:text-zinc-400' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100' }} shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]" />
 
         <label for="subscribe_name_{{ $subscribePanelRole->id }}" class="sr-only">{{ __('messages.subscribe_your_name_optional') }}</label>
         <input type="text" name="name" id="subscribe_name_{{ $subscribePanelRole->id }}"
             autocomplete="name"
             placeholder="{{ __('messages.subscribe_your_name_optional') }}"
-            class="flex-1 min-w-0 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]" />
+            class="flex-1 min-w-0 rounded-md {{ $clubJapoPanel ? 'border-zinc-700 bg-zinc-900 text-white placeholder:text-zinc-400' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100' }} shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]" />
 
         {{-- Accent colour, not brand blue: the guest portal is the schedule's surface, and every
              other primary button on these pages follows the schedule's accent. --}}
@@ -72,9 +76,9 @@
 
     {{-- What the schedule gets. The follow-consent modal has always told signed-in users this;
          a panel that takes an address from somebody with no account needs to say it too. --}}
-    <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+    <p class="mt-3 text-xs {{ $clubJapoPanel ? 'text-zinc-400' : 'text-gray-500 dark:text-gray-400' }}">
         {{ __('messages.subscribe_privacy_note') }}
-        <x-link href="{{ policy_url('privacy') }}" target="_blank">{{ __('messages.privacy_policy') }}</x-link>
+        <x-link href="{{ policy_url('privacy') }}" target="_blank" :class="$clubJapoPanel ? 'text-red-300 hover:text-red-200' : ''">{{ __('messages.privacy_policy') }}</x-link>
     </p>
 </div>
 
