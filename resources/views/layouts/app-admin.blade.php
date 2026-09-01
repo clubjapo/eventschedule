@@ -180,9 +180,10 @@
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
 
-                                        <x-dropdown-link :href="route('logout')" id="logout-link">
+                                        <button type="submit"
+                                            class="ap-dropdown-link block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 dark:text-gray-300 focus:outline-none transition duration-150 ease-in-out">
                                             {{ __('messages.log_out') }}
-                                        </x-dropdown-link>
+                                        </button>
                                     </form>
                                 </x-slot>
                             </x-dropdown>
@@ -394,11 +395,6 @@
     </x-modal>
 
     <script {!! nonce_attr() !!}>
-        document.getElementById('logout-link').addEventListener('click', function(e) {
-            e.preventDefault();
-            this.closest('form').submit();
-        });
-
         // Dismisses a dialog by name. components/modal.blade.php already listens for
         // close-modal on window, so this needs no Alpine directive on the button - which is
         // what the About buttons used to carry, against the repo's no-Alpine rule. The shell
