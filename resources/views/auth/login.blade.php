@@ -2,6 +2,16 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if (config('clubjapo.enabled'))
+    <div class="w-full">
+        <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+            Has cerrado sesión en ClubJapo Eventos.
+        </p>
+        <a href="{{ route('auth.clubjapo') }}" class="w-full inline-flex items-center justify-center px-4 py-3 bg-red-700 border border-red-700 rounded-md font-semibold text-sm text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-700 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+            Entrar con ClubJapo
+        </a>
+    </div>
+    @else
     <form method="POST" action="{{ route('login') }}" class="w-full">
         @csrf
         <x-honeypot />
@@ -102,6 +112,7 @@
                 {{ __('messages.reset_password') }}
             </a>
         </div>
+    @endif
     @endif
     <script {!! nonce_attr() !!}>
         document.cookie = "browser_timezone=" + Intl.DateTimeFormat().resolvedOptions().timeZone + ";path=/;max-age=3600;SameSite=Lax";
