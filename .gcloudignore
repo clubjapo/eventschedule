@@ -1,0 +1,12 @@
+.gcloudignore
+.git
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+tests/Browser/screenshots
+tests/Browser/console
