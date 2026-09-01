@@ -513,6 +513,13 @@ if (! function_exists('policy_url')) {
      */
     function policy_url(string $type, ?string $fallbackPath = null): string
     {
+        // ClubJapo currently shares the forum's privacy policy across its
+        // products. Keep this at the installation level, rather than making
+        // every organizer supply their own document.
+        if ($type === \App\Models\LegalDocument::PRIVACY && config('app.single_domain')) {
+            return config('clubjapo.privacy_url');
+        }
+
         // Resolved against one index read rather than by calling this helper
         // again for the cookie fallback below, which doubled the cost of the
         // cookie banner on every install that has not written one.

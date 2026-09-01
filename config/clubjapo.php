@@ -11,5 +11,9 @@ return [
 
     'secret' => env('DISCOURSE_CONNECT_SECRET'),
 
+    // Temporary shared policy for all schedules until ClubJapo publishes a
+    // dedicated legal page for the events platform.
+    'privacy_url' => env('CLUBJAPO_PRIVACY_URL', 'https://foro.clubjapo.com/privacy'),
+
     'nonce_ttl_minutes' => (int) env('DISCOURSE_CONNECT_NONCE_TTL', 10),
 ];
