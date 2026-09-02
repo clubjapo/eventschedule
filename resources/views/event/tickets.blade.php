@@ -165,7 +165,10 @@
                     event_date: @json($date ?? request()->date),
                     eventCustomValues: @json(old('event_custom_values', [])),
                     eventMultiselectValues: {},
-                    name: @json(old('name', auth()->check() ? auth()->user()->name : '')),
+                    // A ClubJapo account name is a forum handle, not necessarily the
+                    // attendee's real name. Keep it visible below as the identifier and
+                    // deliberately leave the booking name blank for each new reservation.
+                    name: @json(old('name', config('clubjapo.enabled') ? '' : (auth()->check() ? auth()->user()->name : ''))),
                     email: @json(old('email', auth()->check() ? auth()->user()->email : '')),
                     phone: @json(old('phone', '')),
                     askPhone: @json((bool) $event->ask_phone || config('clubjapo.enabled')),
@@ -1213,12 +1216,21 @@
         @endif
 
         <div v-if="!showGuestForms">
+        @if (config('clubjapo.enabled'))
         <div class="mb-6">
-            <label for="name" class="text-gray-900 dark:text-gray-100">{{ config('clubjapo.enabled') ? 'Nombre completo *' : __('messages.name') . ' *' }}</label>
+            <label for="clubjapo_username" class="text-gray-900 dark:text-gray-100">Nombre de usuario</label>
+            <input type="text" id="clubjapo_username" readonly value="{{ auth()->user()?->name }}" class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-100 text-gray-700 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300" />
+        </div>
+        @endif
+
+        @if (! config('clubjapo.enabled'))
+        <div class="mb-6">
+            <label for="name" class="text-gray-900 dark:text-gray-100">{{ __('messages.name') . ' *' }}</label>
             <input type="text" name="name" id="name" class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]"
                 v-model="name" required autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
+        @endif
 
         <div class="mb-6">
             <label for="email" class="text-gray-900 dark:text-gray-100">{{ __('messages.email') . ' *' }}</label>
@@ -1295,6 +1307,15 @@
                 </div>
             @endif
         </div>
+
+        @if (config('clubjapo.enabled'))
+        <div class="mb-6">
+            <label for="name" class="text-gray-900 dark:text-gray-100">Nombre completo *</label>
+            <input type="text" name="name" id="name" class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]"
+                v-model="name" required autocomplete="name" />
+            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+        </div>
+        @endif
 
         <div class="mb-6" v-if="askPhone">
             <label for="phone_input" class="block text-gray-900 dark:text-gray-100">{{ config('clubjapo.enabled') ? 'Número de móvil' : __('messages.phone_number') }}<span v-if="requirePhone"> *</span></label>
