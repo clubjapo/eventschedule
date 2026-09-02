@@ -34,7 +34,9 @@
                     data-share-title="{{ $event->translatedName() }} - {{ $role->customLabel('photo_gallery') }}"
                     @click="
                       if (shareState !== 'idle') return;
-                      if (navigator.share) {
+                      // Desktop browsers can expose navigator.share without a usable target.
+                      // Copying the link there is predictable; phones retain native sharing.
+                      if (navigator.share && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                         shareState = 'sharing';
                         navigator.share({ title: $event.currentTarget.dataset.shareTitle, url: window.location.href }).catch(function(){}).finally(() => shareState = 'idle');
                       } else {
