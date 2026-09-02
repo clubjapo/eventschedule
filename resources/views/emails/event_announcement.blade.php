@@ -6,7 +6,12 @@
     <title>{{ trans_choice('messages.announcement_subject', $events->count(), ['schedule' => $role->name, 'count' => $events->count()]) }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background-color: #4E81FA; color: white; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px; font-weight: 600;">{{ $role->name }}</h1>
         <p style="margin: 6px 0 0; font-size: 15px; opacity: 0.9;">{{ trans_choice('messages.announcement_heading', $events->count(), ['count' => $events->count()]) }}</p>
     </div>
@@ -32,7 +37,7 @@
 
         <div style="text-align: center; margin: 28px 0 8px;">
             <a href="{{ $role->getGuestUrl(true) }}"
-               style="background-color: #4E81FA; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-size: 16px; font-weight: 600; display: inline-block;">
+               style="background-color: #e52325; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-size: 16px; font-weight: 600; display: inline-block;">
                 {{ __('messages.announcement_view_schedule') }}
             </a>
         </div>

@@ -6,7 +6,12 @@
     <title>{{ __('messages.event_changed_heading') }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; @if ($isRtl ?? false) text-align: right; @endif">
-    <div style="background-color: #4E81FA; color: white; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px; font-weight: 600;">{{ __('messages.event_changed_heading') }}</h1>
     </div>
 
@@ -22,7 +27,7 @@
         </div>
         @endif
 
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-{{ ($isRtl ?? false) ? 'right' : 'left' }}: 4px solid #4E81FA;">
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-{{ ($isRtl ?? false) ? 'right' : 'left' }}: 4px solid #e52325;">
             <p style="margin: 0 0 15px 0; font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.05em;">{{ __('messages.event_changed_whats_changed') }}</p>
 
             @if (isset($display['date']))
@@ -32,7 +37,7 @@
             @endif
             <p style="margin: 0 0 6px 0; font-size: 15px; color: #333;">{{ __('messages.event_changed_now') }}: <strong>{{ $display['date']['new'] }} {{ $display['date']['new_tz'] }}</strong></p>
             @if (! empty($display['date']['delta']))
-            <p style="margin: 0 0 16px 0; font-size: 13px; color: #4E81FA;">{{ $display['date']['delta'] }}</p>
+            <p style="margin: 0 0 16px 0; font-size: 13px; color: #e52325;">{{ $display['date']['delta'] }}</p>
             @endif
             @endif
 
@@ -66,14 +71,14 @@
 
         <div style="text-align: center; margin: 30px 0;">
             <a href="{{ $eventUrl }}"
-               style="display: inline-block; background-color: #4E81FA; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">
+               style="display: inline-block; background-color: #e52325; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">
                 {{ __('messages.event_changed_cta') }}
             </a>
         </div>
 
         @if (! empty($icalUrl))
         <p style="text-align: center; font-size: 14px; margin: 0 0 6px 0;">
-            <a href="{{ $icalUrl }}" style="color: #4E81FA;">{{ __('messages.update_your_calendar') }}</a>
+            <a href="{{ $icalUrl }}" style="color: #e52325;">{{ __('messages.update_your_calendar') }}</a>
         </p>
         <p style="text-align: center; font-size: 12px; color: #999; margin: 0;">{{ __('messages.update_your_calendar_note') }}</p>
         @endif

@@ -6,7 +6,12 @@
     <title>{{ __('messages.backup_import_email_subject') }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background-color: #4E81FA; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px;">{{ __('messages.backup_import_email_subject') }}</h1>
     </div>
 
@@ -14,8 +19,8 @@
         <p style="font-size: 16px; margin-top: 0;">{{ __('messages.backup_import_email_intro') }}</p>
 
         @foreach ($report as $schedule)
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ $schedule['name'] ?? 'Unknown' }}</h3>
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
+            <h3 style="margin-top: 0; color: #e52325;">{{ $schedule['name'] ?? 'Unknown' }}</h3>
 
             @if (! empty($schedule['error']))
             <p style="color: #dc3545;">{{ $schedule['error'] }}</p>
@@ -62,7 +67,7 @@
 
             @if (! empty($schedule['subdomain']))
             <p style="margin-top: 15px; margin-bottom: 0;">
-                <a href="{{ config('app.hosted') ? 'https://' . $schedule['subdomain'] . '.' . _base_domain() . '/schedule' : url('/' . $schedule['subdomain'] . '/schedule') }}" style="color: #4E81FA;">{{ __('messages.backup_view_schedule') }}</a>
+                <a href="{{ config('app.hosted') ? 'https://' . $schedule['subdomain'] . '.' . _base_domain() . '/schedule' : url('/' . $schedule['subdomain'] . '/schedule') }}" style="color: #e52325;">{{ __('messages.backup_view_schedule') }}</a>
             </p>
             @endif
             @endif

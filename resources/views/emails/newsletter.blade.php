@@ -8,6 +8,11 @@
     <title>{{ $newsletter->subject }}</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: '{{ $style['fontFamily'] }}', sans-serif; background-color: {{ $style['backgroundColor'] }}; color: {{ $style['textColor'] }};">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
     @php
         $preheaderText = '';
         foreach ($blocks as $b) {

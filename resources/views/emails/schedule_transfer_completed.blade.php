@@ -6,7 +6,12 @@
     <title>{{ $forPreviousOwner ? __('messages.schedule_transfer_sent_subject', ['name' => $role?->name]) : __('messages.schedule_transfer_received_subject', ['name' => $role?->name]) }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background-color: #4E81FA; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px;">
             {{ $forPreviousOwner ? __('messages.schedule_transfer_sent_heading') : __('messages.schedule_transfer_received_heading') }}
         </h1>
@@ -19,7 +24,7 @@
                 : __('messages.schedule_transfer_received_intro', ['name' => $role?->name]) }}
         </p>
 
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
             <p style="margin: 0;"><strong>{{ $role?->name }}</strong></p>
             @if ($role)
             <p style="margin: 6px 0 0; color: #666;">{{ $role->getGuestUrl(true) }}</p>
@@ -38,7 +43,7 @@
 
         @if ($adminUrl)
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{{ $adminUrl }}" style="background-color: #4E81FA; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
+            <a href="{{ $adminUrl }}" style="background-color: #e52325; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
                 {{ __('messages.schedule_transfer_open_schedule') }}
             </a>
         </p>

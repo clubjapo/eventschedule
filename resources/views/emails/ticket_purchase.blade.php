@@ -10,7 +10,12 @@
     <title>{{ $sale->isRsvp() ? __('messages.registration_confirmation') : ($isFreeReservation ? __('messages.ticket_reservation_confirmation') : __('messages.ticket_purchase_confirmation')) }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background-color: #4E81FA; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px;">{{ $sale->isRsvp() ? __('messages.registration_confirmation') : ($isFreeReservation ? __('messages.ticket_reservation_confirmation') : __('messages.ticket_purchase_confirmation')) }}</h1>
     </div>
 
@@ -19,8 +24,8 @@
 
         <p>{{ $sale->isRsvp() ? __('messages.registration_confirmation') : ($isFreeReservation ? __('messages.thank_you_for_reserving_tickets') : __('messages.thank_you_for_purchasing_tickets')) }}</p>
 
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
-            <h2 style="margin-top: 0; color: #4E81FA;">{{ $event->name }}</h2>
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
+            <h2 style="margin-top: 0; color: #e52325;">{{ $event->name }}</h2>
             <p style="margin: 10px 0;"><strong>{{ __('messages.date') }}:</strong> {{ $event->is_multi_day ? $event->getDateRangeDisplay($sale->event_date) : $event->getStartDateTime($sale->event_date, true)->format('F j, Y') }}</p>
             <p style="margin: 10px 0;"><strong>{{ __('messages.time') }}:</strong> {{ $event->getStartEndTime($sale->event_date) }}</p>
             <p style="margin: 10px 0;"><strong>{{ __('messages.attendee') }}:</strong> {{ $sale->name }}</p>
@@ -35,7 +40,7 @@
         @endphp
         @if ($regularTickets->count() > 0)
         <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ __('messages.ticket_details') }}</h3>
+            <h3 style="margin-top: 0; color: #e52325;">{{ __('messages.ticket_details') }}</h3>
             @foreach ($regularTickets as $saleTicket)
                 <p style="margin: 10px 0;">
                     <strong>{{ $saleTicket->ticket->type ?: __('messages.ticket') }}</strong>
@@ -45,7 +50,7 @@
                     @endif
                     x {{ $saleTicket->quantity }}
                     @if ($saleTicket->ticket->is_pass)
-                    <br><span style="display: inline-block; margin-top: 4px; font-size: 12px; color: #4E81FA;">@if ($saleTicket->ticket->pass_usage_type === 'per_occurrence'){{ __('messages.season_pass') }} &middot; {{ __('messages.pass_valid_all_dates') }}@else{{ __('messages.subscription') }}@if ($saleTicket->ticket->pass_usage_type === 'total' && $saleTicket->ticket->pass_max_uses) &middot; {{ $saleTicket->ticket->pass_max_uses }} {{ __('messages.visits') }}@elseif ($saleTicket->ticket->pass_usage_type === 'unlimited') &middot; {{ __('messages.pass_unlimited_visits') }}@endif @endif</span>
+                    <br><span style="display: inline-block; margin-top: 4px; font-size: 12px; color: #e52325;">@if ($saleTicket->ticket->pass_usage_type === 'per_occurrence'){{ __('messages.season_pass') }} &middot; {{ __('messages.pass_valid_all_dates') }}@else{{ __('messages.subscription') }}@if ($saleTicket->ticket->pass_usage_type === 'total' && $saleTicket->ticket->pass_max_uses) &middot; {{ $saleTicket->ticket->pass_max_uses }} {{ __('messages.visits') }}@elseif ($saleTicket->ticket->pass_usage_type === 'unlimited') &middot; {{ __('messages.pass_unlimited_visits') }}@endif @endif</span>
                     @endif
                 </p>
             @endforeach
@@ -53,13 +58,13 @@
         @endif
         @if ($addonTickets->count() > 0)
         <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ __('messages.add_ons') }}</h3>
+            <h3 style="margin-top: 0; color: #e52325;">{{ __('messages.add_ons') }}</h3>
             @foreach ($addonTickets as $saleTicket)
                 <p style="margin: 10px 0;">
                     <strong>{{ $saleTicket->ticket->type ?: __('messages.add_on') }}</strong>
                     x {{ $saleTicket->quantity }}
                     @if ($saleTicket->ticket->url)
-                        <br><a href="{{ $saleTicket->ticket->url }}" style="color: #4E81FA; font-size: 13px;">{{ $saleTicket->ticket->url }}</a>
+                        <br><a href="{{ $saleTicket->ticket->url }}" style="color: #e52325; font-size: 13px;">{{ $saleTicket->ticket->url }}</a>
                     @endif
                 </p>
             @endforeach
@@ -71,8 +76,8 @@
              coming to their card. --}}
         @php $plan = $sale->installmentPlan; @endphp
         @if ($plan && $plan->status !== 'cancelled')
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ __('messages.payment_plan') }}</h3>
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
+            <h3 style="margin-top: 0; color: #e52325;">{{ __('messages.payment_plan') }}</h3>
             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                 @foreach ($plan->installments as $row)
                     <tr>
@@ -90,7 +95,7 @@
             </p>
             @if (! empty($plan->id))
             <p style="margin: 10px 0 0 0; font-size: 13px;">
-                <a href="{{ route('installment.view', ['plan_id' => \App\Utils\UrlUtils::encodeId($plan->id), 'secret' => $plan->secret]) }}" style="color: #4E81FA;">{{ __('messages.payment_plan') }}</a>
+                <a href="{{ route('installment.view', ['plan_id' => \App\Utils\UrlUtils::encodeId($plan->id), 'secret' => $plan->secret]) }}" style="color: #e52325;">{{ __('messages.payment_plan') }}</a>
             </p>
             @endif
         </div>
@@ -98,7 +103,7 @@
 
         <!--
         <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
-            <h3 style="margin-top: 0; color: #4E81FA; margin-bottom: 15px;">{{ __('messages.ticket_qr_code') ?: 'Your Ticket QR Code' }}</h3>
+            <h3 style="margin-top: 0; color: #e52325; margin-bottom: 15px;">{{ __('messages.ticket_qr_code') ?: 'Your Ticket QR Code' }}</h3>
             <div style="display: inline-block; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
                 <img src="{{ $message->embedData($qrCodeData, 'ticket-qr-code.png', 'image/png') }}" alt="Ticket QR Code" style="max-width: 200px; height: auto;" />
             </div>
@@ -109,8 +114,8 @@
         @if (($giftCardAmount ?? 0) > 0 && $giftCard)
         {{-- The ticket buyer may not be the card recipient, so do NOT link the secret-authed card
              view page here (it exposes the purchaser's name/message). Show amounts only. --}}
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ __('messages.gift_card') }}</h3>
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
+            <h3 style="margin-top: 0; color: #e52325;">{{ __('messages.gift_card') }}</h3>
             <p style="margin: 10px 0;">{{ __('messages.gift_card_applied_summary') }}: <strong>-{{ \App\Utils\MoneyUtils::format($giftCardAmount, $giftCard->currency_code) }}</strong></p>
             <p style="margin: 10px 0;">{{ __('messages.gift_card_remaining_balance') }}: <strong>{{ \App\Utils\MoneyUtils::format($giftCard->remaining_amount, $giftCard->currency_code) }}</strong></p>
         </div>
@@ -118,15 +123,15 @@
 
         <div style="text-align: center; margin: 30px 0;">
             <a href="{{ $ticketUrl }}"
-               style="display: inline-block; background-color: #4E81FA; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">
+               style="display: inline-block; background-color: #e52325; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">
                 @if ($sale->isPass()){{ __('messages.manage_my_pass') }}@elseif ($sale->isRsvp()){{ __('messages.view_registration') }}@else{{ __('messages.view_your_tickets') }}@endif
             </a>
         </div>
         
         @php $ticketNotes = $event->parsedTicketNotesHtml($sale->event_date, $role); @endphp
         @if ($ticketNotes && trim(strip_tags($ticketNotes)) !== '')
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
-            <h3 style="margin-top: 0; color: #4E81FA;">{{ __('messages.important_information') }}</h3>
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
+            <h3 style="margin-top: 0; color: #e52325;">{{ __('messages.important_information') }}</h3>
             <div style="color: #333;">
                 {!! \App\Utils\UrlUtils::convertUrlsToLinks($ticketNotes) !!}
             </div>
@@ -134,7 +139,7 @@
         @endif
         
         <p style="font-size: 12px; color: #999; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-            {{ __('messages.event_support_contact') }}: <a href="mailto:{{ $event->user->email }}" style="color: #4E81FA;">{{ $event->user->email }}</a>
+            {{ __('messages.event_support_contact') }}: <a href="mailto:{{ $event->user->email }}" style="color: #e52325;">{{ $event->user->email }}</a>
         </p>
     </div>
 </body>

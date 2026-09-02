@@ -6,7 +6,12 @@
     <title>{{ $approved ? __('messages.federation_approved_subject') : __('messages.federation_suspended_subject') }}</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background-color: #4E81FA; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="text-align: center; padding: 0 0 18px;">
+        <a href="{{ url('/') }}" style="display: inline-block; text-decoration: none;">
+            <img src="{{ url('images/clubjapo-logo.png') }}" alt="ClubJapo" width="112" style="display: block; width: 112px; max-width: 112px; height: auto; margin: 0 auto; border: 0;">
+        </a>
+    </div>
+    <div style="background-color: #e52325; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="margin: 0; font-size: 24px;">{{ $approved ? __('messages.federation_approved_subject') : __('messages.federation_suspended_subject') }}</h1>
     </div>
 
@@ -15,7 +20,7 @@
             {{ $approved ? __('messages.federation_approved_intro') : __('messages.federation_suspended_intro') }}
         </p>
 
-        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4E81FA;">
+        <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e52325;">
             <p style="margin: 0;"><strong>{{ $instance->name ?: $instance->site_url }}</strong></p>
             <p style="margin: 6px 0 0; color: #666;">{{ $instance->site_url }}</p>
         </div>
