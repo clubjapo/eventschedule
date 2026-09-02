@@ -2118,6 +2118,7 @@ class RoleController extends Controller
         $avgRating = 0;
         $photoLimitReached = false;
         $userSale = null;
+        $publicAttendees = collect();
 
         $embed = request()->embed;
         $view = 'role/show-guest';
@@ -2169,6 +2170,21 @@ class RoleController extends Controller
             $view = 'event/show-guest';
             $event->loadMissing(['approvedVideos.user', 'approvedComments.user', 'approvedPhotos.user', 'polls' => fn ($q) => $q->withCount('votes')]);
             $photoLimitReached = ! $role->canUploadPhoto();
+
+            if (config('clubjapo.enabled')) {
+                $publicAttendees = \App\Models\Sale::query()
+                    ->leftJoin('users', 'users.id', '=', 'sales.user_id')
+                    ->where('sales.event_id', $event->id)
+                    ->where('sales.status', 'paid')
+                    ->where('sales.is_deleted', false)
+                    ->where('sales.public_attendee_hidden', false)
+                    ->when($date, fn ($q, $d) => $q->where('sales.event_date', $d))
+                    ->orderBy('sales.created_at')
+                    ->get([
+                        'sales.id', 'sales.vehicle_make', 'sales.vehicle_model',
+                        'sales.name as reservation_name', 'users.name as forum_username',
+                    ]);
+            }
 
             if (auth()->check()) {
                 $myPendingVideos = \App\Models\EventVideo::where('event_id', $event->id)
@@ -2252,6 +2268,7 @@ class RoleController extends Controller
                 'publicFeedbacks',
                 'feedbackCount',
                 'avgRating',
+                'publicAttendees',
             ));
 
         return $response;

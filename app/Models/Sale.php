@@ -16,6 +16,7 @@ class Sale extends Model
         'phone',
         'vehicle_make',
         'vehicle_model',
+        'public_attendee_hidden',
         'secret',
         'event_date',
         'subdomain',

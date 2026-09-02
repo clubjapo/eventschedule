@@ -378,6 +378,7 @@ Route::post('/webhooks/meta', [MetaAdsWebhookController::class, 'handle'])->name
 Route::post('/api/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])->name('whatsapp.webhook')->middleware('throttle:60,1');
 
 Route::get('/release_tickets', [TicketController::class, 'release'])->name('release_tickets')->middleware('throttle:5,1');
+Route::post('/{subdomain}/attendees/{sale}/hide', [EventController::class, 'hidePublicAttendee'])->middleware('auth')->name('event.attendee.hide');
 Route::get('/translate_data', [AppController::class, 'translateData'])->name('translate_data')->middleware('throttle:5,1');
 
 Route::get('/ticket/qr_code/{event_id}/{secret}', [TicketController::class, 'qrCode'])->name('ticket.qr_code')->middleware('throttle:100,1');

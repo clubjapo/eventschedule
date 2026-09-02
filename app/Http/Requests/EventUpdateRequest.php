@@ -39,6 +39,7 @@ class EventUpdateRequest extends FormRequest
             // save, so a rule on it would reject someone editing tickets with a page-top message
             // naming a field that is not on screen. Its ceiling is the model saving hook instead.
             'event_url' => ['nullable', 'string', 'max:500'],
+            'whatsapp_group_url' => ['nullable', 'url', 'max:500'],
             'terms_url' => ['nullable', 'string', 'max:255'],
             'coupon_code' => ['nullable', 'string', 'max:255'],
             'event_password' => ['nullable', 'string', 'max:255'],

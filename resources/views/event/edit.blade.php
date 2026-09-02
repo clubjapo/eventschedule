@@ -3651,6 +3651,15 @@
                         <div v-if="!isOnline">
                             <input type="hidden" name="event_url" value="" />
                         </div>
+                        @if (config('clubjapo.enabled'))
+                        <div>
+                            <x-input-label for="whatsapp_group_url" value="Enlace del grupo de WhatsApp" />
+                            <x-text-input id="whatsapp_group_url" name="whatsapp_group_url" type="url" class="mt-1 block w-full"
+                                v-model="event.whatsapp_group_url" placeholder="https://chat.whatsapp.com/..." autocomplete="off" />
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Se mostrará como invitación pública en la página del evento.</p>
+                            <x-input-error class="mt-2" :messages="$errors->get('whatsapp_group_url')" />
+                        </div>
+                        @endif
                     </div>
                 </div>
 

@@ -1148,6 +1148,19 @@ class EventController extends Controller
             ->with('message', $message);
     }
 
+    /** Hide an attendee from the public ClubJapo roster without touching their reservation. */
+    public function hidePublicAttendee(Request $request, string $subdomain, Sale $sale)
+    {
+        abort_unless($request->user()?->isEditor($subdomain), 403);
+
+        $role = Role::subdomain($subdomain)->firstOrFail();
+        abort_unless($sale->event && $sale->event->roles()->whereKey($role->id)->exists(), 404);
+
+        $sale->update(['public_attendee_hidden' => true]);
+
+        return back()->with('message', 'Inscrito ocultado de la lista pública.');
+    }
+
     public function accept(Request $request, $subdomain, $hash)
     {
         if (! auth()->user()->isEditor($subdomain)) {

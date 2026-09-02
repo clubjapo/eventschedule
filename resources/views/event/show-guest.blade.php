@@ -3,6 +3,15 @@
   @include('partials.clubjapo-fan-content-login')
 
   <style {!! nonce_attr() !!}>
+    @if (config('clubjapo.enabled'))
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
+    main h1, main h2, main h3, main button, .clubjapo-event-title, .clubjapo-cta { font-family: 'Rajdhani', Inter, sans-serif; }
+    .gp-dropdown { background-color: #e52325 !important; border-color: rgba(255,255,255,.22) !important; }
+    .gp-dropdown a, .gp-dropdown svg { color: #fff !important; }
+    .gp-dropdown-item:hover { background-color: rgba(0,0,0,.18) !important; }
+    .gp-bottom-sheet { background-color: #e52325 !important; color: #fff; }
+    .gp-bottom-sheet-item { color: #fff !important; }
+    @endif
     /* GP Dropdown Menus */
     .gp-dropdown { border: 1px solid rgba(0,0,0,0.08); }
     .gp-dropdown .py-1 { padding: 4px; }
@@ -1273,6 +1282,16 @@
         </div>
         @endif
 
+        @if (config('clubjapo.enabled') && $event->whatsapp_group_url)
+        <div class="rounded-2xl bg-zinc-950 px-6 py-6 text-white shadow-xl ring-1 ring-white/10">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#e52325] text-xl">✦</span>
+            <div><p class="clubjapo-event-title text-xl font-bold">Únete al grupo de WhatsApp</p><p class="text-sm text-zinc-300">Organiza la ruta, conoce a la gente y calienta motores.</p></div>
+          </div>
+          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="{{ $event->whatsapp_group_url }}" target="_blank" rel="noopener noreferrer nofollow">Unirme al grupo</a>
+        </div>
+        @endif
+
         {{-- Description --}}
         @if ($eventDescriptionHtml)
         @php
@@ -1280,7 +1299,7 @@
           $descriptionDir = content_dir_for_language($descriptionHtml, $displayLang);
         @endphp
         <article class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm sm:rounded-2xl p-6 sm:p-8">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4">
+          <h2 class="clubjapo-event-title text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4">
             {{ $role->customLabel('about') }}
           </h2>
           <div class="{{ $descriptionDir === 'rtl' ? 'rtl' : '' }}" dir="{{ $descriptionDir }}">
@@ -1289,6 +1308,13 @@
             </div>
           </div>
         </article>
+        @endif
+
+        @if (config('clubjapo.enabled') && $publicAttendees->isNotEmpty())
+        <section x-data="{ open: false }" class="rounded-2xl bg-zinc-950 p-6 text-white shadow-xl ring-1 ring-white/10">
+          <div class="flex items-center justify-between gap-4"><div><p class="clubjapo-event-title text-2xl font-bold">Ya se apuntan {{ $publicAttendees->count() }}</p><p class="text-sm text-zinc-300">La ruta empieza antes de arrancar.</p></div><button @click="open = true" class="clubjapo-cta rounded-xl bg-[#e52325] px-4 py-2 text-base font-bold">Ver inscritos</button></div>
+          <template x-teleport="body"><div x-show="open" x-cloak @keydown.escape.window="open = false" class="fixed inset-0 z-[80] flex items-end bg-black/80 p-0 sm:items-center sm:justify-center sm:p-6"><div @click.outside="open = false" class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-zinc-950 p-6 text-white shadow-2xl sm:rounded-3xl"><div class="mb-5 flex items-start justify-between"><div><h2 class="clubjapo-event-title text-3xl font-bold">La caravana</h2><p class="text-sm text-zinc-300">{{ $publicAttendees->count() }} inscritos y contando.</p></div><button @click="open = false" class="text-3xl text-zinc-300">×</button></div><div class="space-y-3">@foreach ($publicAttendees as $attendee)<div class="flex items-center justify-between rounded-2xl bg-white/10 p-4"><div><p class="font-bold">{{ $attendee->forum_username ?: 'Miembro ClubJapo' }}</p><p class="text-sm text-zinc-300">{{ trim(($attendee->vehicle_make ?? '').' '.($attendee->vehicle_model ?? '')) ?: 'Coche por confirmar' }}</p></div>@if(auth()->user()?->isEditor($role->subdomain))<form method="POST" action="{{ route('event.attendee.hide', ['subdomain' => $role->subdomain, 'sale' => $attendee->id]) }}">@csrf<button class="text-xs text-zinc-400 underline">Ocultar</button></form>@endif</div>@endforeach</div></div></div></template>
+        </section>
         @endif
 
         {{-- Agenda image --}}
