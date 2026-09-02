@@ -804,6 +804,16 @@
           </div>
         </div>
 
+        {{-- On ClubJapo, keep the calendar action with the date on mobile instead of
+             burying it in the sticky footer. The associated bottom sheet stays shared. --}}
+        @if (config('clubjapo.enabled') && !$event->is_draft && !($event->canSellTickets($date) || $event->canAcceptRsvp($date) || $event->registration_url))
+        <button type="button"
+                id="mobile-calendar-cta"
+                class="clubjapo-cta mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-semibold text-white shadow-sm sm:hidden">
+          {{ $role->customLabel('add_to_calendar') }}
+        </button>
+        @endif
+
         {{-- Location icon badge --}}
         @if (($event->venue && ($event->venue->name || $event->venue->shortAddress())) || $event->getEventUrlDomain())
         <div>
@@ -2300,7 +2310,7 @@
       @elseif (!$event->is_draft)
         <button type="button"
             id="mobile-calendar-cta"
-            class="flex-1 justify-center rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            class="flex-1 justify-center rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg {{ config('clubjapo.enabled') ? 'hidden' : '' }}"
             style="background-color: {{ $accentColor }}; color: {{ $contrastColor }};">
           {{ $role->customLabel('add_to_calendar') }}
         </button>
