@@ -2002,7 +2002,7 @@ return [
     'invalid_youtube_url' => 'Por favor ingrese una URL de YouTube valida',
     'invalid_url' => 'Por favor ingrese una URL valida',
     'video_already_submitted' => 'Este video ya ha sido enviado',
-    'add_photo' => 'Add Photo',
+    'add_photo' => 'Subir foto',
     'upload_photo' => 'Upload Photo',
     'drag_photo_or_click' => 'Drag photo here or click to select',
     'choose_from_library' => 'Choose from library',
