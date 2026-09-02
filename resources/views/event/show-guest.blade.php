@@ -806,7 +806,7 @@
 
         {{-- On ClubJapo, keep the calendar action with the date on mobile instead of
              burying it in the sticky footer. The associated bottom sheet stays shared. --}}
-        @if (config('clubjapo.enabled') && !$event->is_draft && !($event->canSellTickets($date) || $event->canAcceptRsvp($date) || $event->registration_url))
+        @if (config('clubjapo.enabled') && !$event->is_draft)
         <button type="button"
                 id="mobile-calendar-cta"
                 class="clubjapo-cta mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-semibold text-white shadow-sm sm:hidden">
@@ -1096,7 +1096,7 @@
         </div>
 
         {{-- Mobile calendar bottom sheet (outside hidden sm:block container so it's visible on mobile) --}}
-        @if (!$event->is_draft && !($event->canSellTickets($date) || $event->canAcceptRsvp($date) || $event->registration_url))
+        @if (!$event->is_draft && (config('clubjapo.enabled') || !($event->canSellTickets($date) || $event->canAcceptRsvp($date) || $event->registration_url)))
         <div id="calendar-mobile-sheet" class="hidden fixed inset-0 z-50 sm:hidden">
           <div class="fixed inset-0 bg-black/60" id="calendar-mobile-overlay"></div>
           <div class="gp-bottom-sheet fixed inset-x-0 bottom-0 rounded-t-2xl shadow-xl">
