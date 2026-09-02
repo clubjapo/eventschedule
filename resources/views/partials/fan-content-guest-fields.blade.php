@@ -16,7 +16,7 @@
     those the honeypot is the only anti-spam layer these forms have.
 --}}
 @php $fanGuestRole = $role ?? null; @endphp
-@if ($fanGuestRole && ! auth()->check() && ! $fanGuestRole->fan_content_require_account)
+@if ($fanGuestRole && ! auth()->check() && ! $fanGuestRole->fan_content_require_account && ! config('clubjapo.enabled'))
 <x-honeypot />
 <div class="flex flex-col sm:flex-row gap-2">
     <input type="text" name="guest_name" required maxlength="255"

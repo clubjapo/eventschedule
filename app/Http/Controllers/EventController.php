@@ -3468,6 +3468,21 @@ class EventController extends Controller
      */
     private function fanContentAuthRedirect(array $pendingFanContent)
     {
+        // ClubJapo has one identity provider: do not send visitors to EventSchedule's
+        // local registration/login flow. The submitted media is intentionally not kept
+        // in the session here; it can include an uploaded file and must not be retained
+        // before the identity check has completed.
+        if (config('clubjapo.enabled')) {
+            $returnUrl = $pendingFanContent['return_url'] ?? url('/');
+            $parts = parse_url($returnUrl);
+            $returnTo = is_array($parts) ? ($parts['path'] ?? '/') : '/';
+            if (is_array($parts) && isset($parts['query'])) {
+                $returnTo .= '?'.$parts['query'];
+            }
+
+            return redirect()->route('auth.clubjapo', ['return_to' => $returnTo]);
+        }
+
         $route = public_registration_enabled() ? 'sign_up' : 'login';
 
         return redirect_with_pending_action(
@@ -3552,7 +3567,7 @@ class EventController extends Controller
         $guestAttributes = [];
 
         if (! auth()->check()) {
-            if ($role->fan_content_require_account) {
+            if (config('clubjapo.enabled') || $role->fan_content_require_account) {
                 return $this->fanContentAuthRedirect([
                     'type' => 'video',
                     'subdomain' => $subdomain,
@@ -3667,7 +3682,7 @@ class EventController extends Controller
         $guestAttributes = [];
 
         if (! auth()->check()) {
-            if ($role->fan_content_require_account) {
+            if (config('clubjapo.enabled') || $role->fan_content_require_account) {
                 return $this->fanContentAuthRedirect([
                     'type' => 'comment',
                     'subdomain' => $subdomain,
@@ -3837,6 +3852,15 @@ class EventController extends Controller
         $guestAttributes = [];
 
         if (! auth()->check()) {
+            if (config('clubjapo.enabled')) {
+                return $this->fanContentAuthRedirect([
+                    'type' => 'photo',
+                    'subdomain' => $subdomain,
+                    'event_hash' => $event_hash,
+                    'return_url' => url()->previous(),
+                ]);
+            }
+
             if ($role->fan_content_require_account) {
                 $tempFilename = 'photo_'.Str::random(32).'.'.$extension;
                 $file->storeAs('temp', $tempFilename);
