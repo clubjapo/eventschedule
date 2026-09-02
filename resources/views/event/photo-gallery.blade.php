@@ -1,5 +1,7 @@
 <x-app-guest-layout :role="$role" :event="$event" :date="$date" :fonts="$fonts" :otherRole="$otherRole" :galleryMode="true" :showMobileBackground="true" :page-title="$event->translatedName() . ' - ' . __('messages.photo_gallery')">
 
+  @include('partials.clubjapo-fan-content-login')
+
   <main>
     @php
     $accentColor = (isset($otherRole) && $otherRole && $otherRole->isClaimed())
@@ -65,7 +67,7 @@
           @endif
           @if (! $photoLimitReached && $event->isFanPhotosEnabled() && ! is_demo_role($role))
           {{-- Add photo button --}}
-          <button x-data @click="$dispatch('toggle-upload')"
+          <button data-clubjapo-fan-content x-data @click="$dispatch('toggle-upload')"
                   class="hidden sm:inline-flex items-center gap-1.5 px-4 py-3 text-base font-semibold rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-md"
                   style="background-color: {{ $accentColor }}; color: {{ $contrastColor }};">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
@@ -164,7 +166,7 @@
       <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">{{ __('messages.no_photos_yet') }}</h2>
       <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-sm">{{ __('messages.be_first_to_share') }}</p>
       @if (! $photoLimitReached && $event->isFanPhotosEnabled() && ! is_demo_role($role))
-      <button x-data @click="$dispatch('toggle-upload')"
+      <button data-clubjapo-fan-content x-data @click="$dispatch('toggle-upload')"
               class="inline-flex items-center gap-1.5 px-4 py-3 text-base font-semibold rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-md"
               style="background-color: {{ $accentColor }}; color: {{ $contrastColor }};">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
@@ -249,7 +251,7 @@
        class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-5 py-3 shadow-lg" style="font-family: sans-serif; padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
     <div class="flex items-center gap-3 {{ $role->isRtl() ? 'rtl' : '' }}">
       {{-- Mobile share button --}}
-      <button type="button"
+      <button data-clubjapo-fan-content type="button"
               data-share-title="{{ $event->translatedName() }} - {{ $role->customLabel('photo_gallery') }}"
               @click="
                 if (shareState !== 'idle') return;
