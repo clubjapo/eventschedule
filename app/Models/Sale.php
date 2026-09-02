@@ -14,6 +14,8 @@ class Sale extends Model
         'name',
         'email',
         'phone',
+        'vehicle_make',
+        'vehicle_model',
         'secret',
         'event_date',
         'subdomain',

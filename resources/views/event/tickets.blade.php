@@ -168,8 +168,8 @@
                     name: @json(old('name', auth()->check() ? auth()->user()->name : '')),
                     email: @json(old('email', auth()->check() ? auth()->user()->email : '')),
                     phone: @json(old('phone', '')),
-                    askPhone: @json((bool) $event->ask_phone),
-                    requirePhone: @json((bool) $event->require_phone),
+                    askPhone: @json((bool) $event->ask_phone || config('clubjapo.enabled')),
+                    requirePhone: @json((bool) $event->require_phone || config('clubjapo.enabled')),
                     countryCodePhone: @json((bool) $event->country_code_phone),
                     password: @json(old('password', '')),
                     {{-- Seats left in the shared per-occurrence house, from the same source
@@ -1214,7 +1214,7 @@
 
         <div v-if="!showGuestForms">
         <div class="mb-6">
-            <label for="name" class="text-gray-900 dark:text-gray-100">{{ __('messages.name') . ' *' }}</label>
+            <label for="name" class="text-gray-900 dark:text-gray-100">{{ config('clubjapo.enabled') ? 'Nombre completo *' : __('messages.name') . ' *' }}</label>
             <input type="text" name="name" id="name" class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]"
                 v-model="name" required autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
@@ -1297,7 +1297,7 @@
         </div>
 
         <div class="mb-6" v-if="askPhone">
-            <label for="phone_input" class="block text-gray-900 dark:text-gray-100">{{ __('messages.phone_number') }}<span v-if="requirePhone"> *</span></label>
+            <label for="phone_input" class="block text-gray-900 dark:text-gray-100">{{ config('clubjapo.enabled') ? 'Número de móvil' : __('messages.phone_number') }}<span v-if="requirePhone"> *</span></label>
             @if ($event->country_code_phone)
             <input type="hidden" name="phone" id="phone_hidden" v-model="phone">
             <input type="tel" id="phone_input" class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)]"
@@ -1308,6 +1308,21 @@
             @endif
             <x-input-error class="mt-2" :messages="$errors->get('phone')" />
         </div>
+
+        @if (config('clubjapo.enabled'))
+        <div class="mb-6 grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="vehicle_make" class="block text-gray-900 dark:text-gray-100">Marca del vehículo *</label>
+                <input type="text" name="vehicle_make" id="vehicle_make" required autocomplete="off" value="{{ old('vehicle_make') }}" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-gray-900 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)] dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
+                <x-input-error class="mt-2" :messages="$errors->get('vehicle_make')" />
+            </div>
+            <div>
+                <label for="vehicle_model" class="block text-gray-900 dark:text-gray-100">Modelo del vehículo *</label>
+                <input type="text" name="vehicle_model" id="vehicle_model" required autocomplete="off" value="{{ old('vehicle_model') }}" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-gray-900 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)] dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
+                <x-input-error class="mt-2" :messages="$errors->get('vehicle_model')" />
+            </div>
+        </div>
+        @endif
         </div>
 
         <!-- Per-Guest Forms (Individual Tickets) -->
@@ -1910,7 +1925,7 @@
             </button>
             @endif
 
-            @if ($cartEligible)
+            @if ($cartEligible && ! config('clubjapo.enabled'))
             {{-- Adds this event to the cart instead of paying for it now, so the buyer can carry on
                  browsing. The cart widget in the guest layout owns the storage and the checkout. --}}
             <button type="button" dusk="add-to-cart"

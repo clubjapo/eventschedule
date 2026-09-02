@@ -107,7 +107,11 @@ class TicketCheckoutRequest extends FormRequest
         $events = $this->checkoutEvents();
         $event = $events->first();
 
-        if ($events->contains(fn ($candidate) => $candidate->ask_phone)) {
+        if (config('clubjapo.enabled')) {
+            $rules['phone'] = ['required', 'string', 'max:50'];
+            $rules['vehicle_make'] = ['required', 'string', 'max:100'];
+            $rules['vehicle_model'] = ['required', 'string', 'max:100'];
+        } elseif ($events->contains(fn ($candidate) => $candidate->ask_phone)) {
             $rules['phone'] = $events->contains(fn ($candidate) => $candidate->require_phone)
                 ? ['required', 'string', 'max:50']
                 : ['nullable', 'string', 'max:50'];
@@ -156,7 +160,7 @@ class TicketCheckoutRequest extends FormRequest
         if ($event && $event->individual_tickets && $this->has('guests') && is_array($this->guests) && count($this->guests) > 1) {
             $rules['guests.*.name'] = ['required', 'string', 'max:255'];
             $rules['guests.*.email'] = ['required', 'string', 'email', 'max:255'];
-            if ($event->ask_phone) {
+            if (config('clubjapo.enabled') || $event->ask_phone) {
                 $rules['guests.*.phone'] = $event->require_phone
                     ? ['required', 'string', 'max:50']
                     : ['nullable', 'string', 'max:50'];

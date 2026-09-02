@@ -1695,6 +1695,8 @@ class TicketController extends Controller
         $sale->name = $request->input('name');
         $sale->email = $request->input('email');
         $sale->phone = $request->input('phone') ? strip_tags(trim($request->input('phone'))) : null;
+        $sale->vehicle_make = $request->input('vehicle_make') ? strip_tags(trim($request->input('vehicle_make'))) : null;
+        $sale->vehicle_model = $request->input('vehicle_model') ? strip_tags(trim($request->input('vehicle_model'))) : null;
         $sale->event_date = $leg['event_date'];
         $sale->subdomain = $subdomain;
         $sale->event_id = $event->id;
@@ -2251,8 +2253,14 @@ class TicketController extends Controller
             'event_date' => 'required|date_format:Y-m-d',
         ];
 
+        if (config('clubjapo.enabled')) {
+            $rules['phone'] = ['required', 'string', 'max:50'];
+            $rules['vehicle_make'] = ['required', 'string', 'max:100'];
+            $rules['vehicle_model'] = ['required', 'string', 'max:100'];
+        }
+
         $event = Event::find(UrlUtils::decodeId($request->event_id));
-        if ($event && $event->ask_phone) {
+        if ($event && $event->ask_phone && ! config('clubjapo.enabled')) {
             $rules['phone'] = $event->require_phone
                 ? 'required|string|max:50'
                 : 'nullable|string|max:50';
@@ -2388,6 +2396,8 @@ class TicketController extends Controller
                 $sale->name = $request->input('name');
                 $sale->email = $request->input('email');
                 $sale->phone = $request->input('phone') ? strip_tags(trim($request->input('phone'))) : null;
+                $sale->vehicle_make = $request->input('vehicle_make') ? strip_tags(trim($request->input('vehicle_make'))) : null;
+                $sale->vehicle_model = $request->input('vehicle_model') ? strip_tags(trim($request->input('vehicle_model'))) : null;
                 $sale->event_date = $request->input('event_date');
                 $sale->subdomain = $subdomain;
                 $sale->event_id = $event->id;
@@ -2455,6 +2465,8 @@ class TicketController extends Controller
                         $guestSale->name = strip_tags(trim($guestData['name'] ?? ''));
                         $guestSale->email = strip_tags(trim($guestData['email'] ?? ''));
                         $guestSale->phone = ! empty($guestData['phone']) ? strip_tags(trim($guestData['phone'])) : null;
+                        $guestSale->vehicle_make = $sale->vehicle_make;
+                        $guestSale->vehicle_model = $sale->vehicle_model;
                         $guestSale->event_date = $sale->event_date;
                         $guestSale->subdomain = $subdomain;
                         $guestSale->event_id = $event->id;
