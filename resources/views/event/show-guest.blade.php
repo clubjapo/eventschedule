@@ -1049,7 +1049,9 @@
                 data-share-title="{{ $eventName }}"
                 @click="
                   if (shareState !== 'idle') return;
-                  if (navigator.share) {
+                  // Some desktop browsers expose navigator.share but do not provide a useful
+                  // share target. Desktop should always give a dependable action: copy the URL.
+                  if (navigator.share && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                     shareState = 'sharing';
                     navigator.share({ title: $event.currentTarget.dataset.shareTitle, url: window.location.href }).catch(function(){}).finally(() => shareState = 'idle');
                   } else {
