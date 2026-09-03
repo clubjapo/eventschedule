@@ -399,7 +399,9 @@ html[data-es-view="list"] #calendar-panel-wrapper {
            page was the email form. 56rem matches the list view and is a sane cap in calendar
            view, where a form stretched to 200rem would look broken. --}}
       <div class="mb-6 mx-auto w-full max-w-4xl">
-        @include('partials.subscribe-panel', ['panelClass' => 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-2xl p-6 sm:p-8'])
+        @include('partials.subscribe-panel', ['panelClass' => config('clubjapo.enabled')
+            ? 'rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8 text-white shadow-2xl'
+            : 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-2xl p-6 sm:p-8'])
       </div>
 
       @if ($role->youtube_links && $role->youtube_links != '[]')
