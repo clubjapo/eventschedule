@@ -878,6 +878,19 @@
         </div>
         @endif
 
+        @if (config('clubjapo.enabled') && $event->venue && $event->venue->bestAddress())
+        @php $mapsDestination = $event->venue->bestAddress(); @endphp
+        <section class="rounded-2xl bg-zinc-950 px-6 py-6 text-white shadow-xl ring-1 ring-white/10">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#e52325]" aria-hidden="true">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 01.553-.894L9 2m0 18l6-3m-6 3V2m6 15l5.447 2.724A1 1 0 0021 18.828V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 2"/></svg>
+            </span>
+            <div><p class="clubjapo-event-title text-xl font-bold">Ruta en Google Maps</p><p class="text-sm text-zinc-300">Abre la navegación y llega directo al punto de encuentro.</p></div>
+          </div>
+          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($mapsDestination) }}" target="_blank" rel="noopener noreferrer nofollow">Ver la ruta</a>
+        </section>
+        @endif
+
         {{-- RSVP Free badge --}}
         @if ($event->rsvp_enabled)
         <div class="flex items-center gap-4 {{ $role->isRtl() ? 'rtl' : '' }}">
@@ -1322,8 +1335,8 @@
 
         @if (config('clubjapo.enabled') && $publicAttendees->isNotEmpty())
         <section x-data="{ open: false }" class="rounded-2xl bg-zinc-950 p-6 text-white shadow-xl ring-1 ring-white/10">
-          <div class="flex items-center justify-between gap-4"><div><p class="clubjapo-event-title text-2xl font-bold">Ya se apuntan {{ $publicAttendees->count() }}</p><p class="text-sm text-zinc-300">La ruta empieza antes de arrancar.</p></div><button @click="open = true" class="clubjapo-cta rounded-xl bg-[#e52325] px-4 py-2 text-base font-bold">Ver inscritos</button></div>
-          <template x-teleport="body"><div x-show="open" x-cloak @keydown.escape.window="open = false" class="fixed inset-0 z-[80] flex items-end bg-black/80 p-0 sm:items-center sm:justify-center sm:p-6"><div @click.outside="open = false" class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-zinc-950 p-6 text-white shadow-2xl sm:rounded-3xl"><div class="mb-5 flex items-start justify-between"><div><h2 class="clubjapo-event-title text-3xl font-bold">La caravana</h2><p class="text-sm text-zinc-300">{{ $publicAttendees->count() }} inscritos y contando.</p></div><button @click="open = false" class="text-3xl text-zinc-300">×</button></div><div class="space-y-3">@foreach ($publicAttendees as $attendee)<div class="flex items-center justify-between rounded-2xl bg-white/10 p-4"><div><p class="font-bold">{{ $attendee->forum_username ?: 'Miembro ClubJapo' }}</p><p class="text-sm text-zinc-300">{{ trim(($attendee->vehicle_make ?? '').' '.($attendee->vehicle_model ?? '')) ?: 'Coche por confirmar' }}</p></div>@if(auth()->user()?->isEditor($role->subdomain))<form method="POST" action="{{ route('event.attendee.hide', ['subdomain' => $role->subdomain, 'sale' => $attendee->id]) }}">@csrf<button class="text-xs text-zinc-400 underline">Ocultar</button></form>@endif</div>@endforeach</div></div></div></template>
+          <div class="flex items-center justify-between gap-4"><div><p class="clubjapo-event-title text-2xl font-bold">Ya hay {{ $publicAttendees->count() }} inscritos</p><p class="text-sm text-zinc-300">La ruta empieza antes de arrancar.</p></div><button @click="open = true" class="clubjapo-cta rounded-xl bg-[#e52325] px-4 py-2 text-base font-bold">Ver inscritos</button></div>
+          <template x-teleport="body"><div x-show="open" x-cloak @keydown.escape.window="open = false" class="fixed inset-0 z-[80] flex items-end bg-black/80 p-0 sm:items-center sm:justify-center sm:p-6"><div @click.outside="open = false" class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-zinc-950 p-6 text-white shadow-2xl sm:rounded-3xl"><div class="mb-5 flex items-start justify-between"><div><h2 class="clubjapo-event-title text-3xl font-bold">Los samuráis</h2><p class="text-sm text-zinc-300">{{ $publicAttendees->count() }} inscritos y contando.</p></div><button @click="open = false" class="text-3xl text-zinc-300">×</button></div><div class="space-y-3">@foreach ($publicAttendees as $attendee)<div class="flex items-center justify-between rounded-2xl bg-white/10 p-4"><div><p class="font-bold">{{ $attendee->forum_username ?: 'Miembro ClubJapo' }}</p><p class="text-sm text-zinc-300">{{ trim(($attendee->vehicle_make ?? '').' '.($attendee->vehicle_model ?? '')) ?: 'Coche por confirmar' }}</p></div>@if(auth()->user()?->isEditor($role->subdomain))<form method="POST" action="{{ route('event.attendee.hide', ['subdomain' => $role->subdomain, 'sale' => $attendee->id]) }}">@csrf<button class="text-xs text-zinc-400 underline">Ocultar</button></form>@endif</div>@endforeach</div></div></div></template>
         </section>
         @endif
 
