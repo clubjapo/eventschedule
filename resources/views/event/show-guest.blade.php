@@ -878,19 +878,6 @@
         </div>
         @endif
 
-        @if (config('clubjapo.enabled') && ($event->route_url || ($event->venue && $event->venue->bestAddress())))
-        @php $mapsRouteUrl = $event->route_url ?: 'https://www.google.com/maps/dir/?api=1&destination='.urlencode($event->venue->bestAddress()); @endphp
-        <section class="rounded-2xl bg-zinc-950 px-6 py-6 text-white shadow-xl ring-1 ring-white/10">
-          <div class="flex items-center gap-3">
-            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#e52325]" aria-hidden="true">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 01.553-.894L9 2m0 18l6-3m-6 3V2m6 15l5.447 2.724A1 1 0 0021 18.828V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 2"/></svg>
-            </span>
-            <div><p class="clubjapo-event-title text-xl font-bold">Ruta en Google Maps</p><p class="text-sm text-zinc-300">Abre la navegación y llega directo al punto de encuentro.</p></div>
-          </div>
-          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="{{ $mapsRouteUrl }}" target="_blank" rel="noopener noreferrer nofollow">Ver la ruta</a>
-        </section>
-        @endif
-
         {{-- RSVP Free badge --}}
         @if ($event->rsvp_enabled)
         <div class="flex items-center gap-4 {{ $role->isRtl() ? 'rtl' : '' }}">
@@ -964,25 +951,25 @@
         @endif
 
         {{-- CTA buttons --}}
-        <div id="desktop-cta-buttons" style="font-family: sans-serif" x-data="{ shareState: 'idle' }" class="relative items-center gap-3 text-left hidden sm:inline-flex self-start {{ $role->isRtl() ? 'rtl' : '' }}">
+        <div id="desktop-cta-buttons" style="font-family: sans-serif" x-data="{ shareState: 'idle' }" class="relative hidden w-full items-center gap-3 text-left sm:flex {{ $role->isRtl() ? 'rtl' : '' }}">
         @if ($event->is_cancelled)
             <span class="text-base text-red-600 dark:text-red-400 font-medium">{{ __('messages.event_cancelled_guest_notice') }}</span>
         @elseif ($event->canAcceptRsvp($date))
             <button type="button"
                   @click="$dispatch('show-event-form')"
-                  class="min-w-[180px] inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                  class="flex-1 inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
                   style="background-color: {{ $accentColor }}; color: {{ $contrastColor }};">
               @if ($event->isRsvpFull($date))
                 {{ __('messages.join_waitlist') }}
               @else
-                {{ $role->customLabel('register') }}
+                {{ config('clubjapo.enabled') ? '¡Inscríbete aquí!' : $role->customLabel('register') }}
               @endif
             </button>
         @elseif ($event->canSellTickets($date) || ($event->registration_url && !$event->tickets_enabled && !$event->rsvp_enabled))
           @if ($event->canSellTickets($date))
             <button type="button"
                   @click="$dispatch('show-event-form')"
-                  class="min-w-[180px] inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                  class="flex-1 inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
                   style="background-color: {{ $accentColor }}; color: {{ $contrastColor }};">
               @if ($event->allTicketsSoldOut($date) && $event->isPro())
                 {{-- The waitlist is Pro, so only offer it where it actually leads somewhere.
@@ -990,18 +977,18 @@
                      waitlist that WaitlistController would refuse. --}}
                 {{ __('messages.join_waitlist') }}
               @else
-                {{ $event->areTicketsFree() ? $role->customLabel('get_tickets') : $role->customLabel('buy_tickets') }}
+                {{ config('clubjapo.enabled') ? '¡Inscríbete aquí!' : ($event->areTicketsFree() ? $role->customLabel('get_tickets') : $role->customLabel('buy_tickets')) }}
               @endif
             </button>
           @else
             <a href="{{ $event->registration_url }}" target="_blank" rel="noopener noreferrer nofollow"
               @if ($event->payment_method === 'payment_url' && $event->user && $event->user->paymentUrlMobileOnly() && ! is_mobile())
-                class="payment-mobile-only-link"
+                class="payment-mobile-only-link flex-1"
                 data-mobile-msg="{{ __('messages.payment_url_mobile_only') }}"
               @endif
             >
                 <button type="button"
-                      class="min-w-[180px] inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg bg-green-600 hover:bg-green-700 text-white">
+                      class="w-full inline-flex justify-center gap-x-1.5 rounded-md px-6 py-3 text-lg font-semibold shadow-sm transition-all duration-200 hover:scale-105 hover:shadow-lg bg-green-600 hover:bg-green-700 text-white">
                   {{ __('messages.view_event') }}
                 </button>
             </a>
@@ -1313,6 +1300,19 @@
           </div>
           <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="{{ $event->whatsapp_group_url }}" target="_blank" rel="noopener noreferrer nofollow">Unirme al grupo</a>
         </div>
+        @endif
+
+        @if (config('clubjapo.enabled') && ($event->route_url || ($event->venue && $event->venue->bestAddress())))
+        @php $mapsRouteUrl = $event->route_url ?: 'https://www.google.com/maps/dir/?api=1&destination='.urlencode($event->venue->bestAddress()); @endphp
+        <section class="rounded-2xl bg-zinc-950 px-6 py-6 text-white shadow-xl ring-1 ring-white/10">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#e52325]" aria-hidden="true">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 01.553-.894L9 2m0 18l6-3m-6 3V2m6 15l5.447 2.724A1 1 0 0021 18.828V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 2"/></svg>
+            </span>
+            <div><p class="clubjapo-event-title text-xl font-bold">Ruta en Google Maps</p><p class="text-sm text-zinc-300">Enlace al mapa de la ruta del evento</p></div>
+          </div>
+          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="{{ $mapsRouteUrl }}" target="_blank" rel="noopener noreferrer nofollow">Ver la ruta</a>
+        </section>
         @endif
 
         {{-- Description --}}
@@ -2284,7 +2284,7 @@
             @if ($event->isRsvpFull($date))
               {{ __('messages.join_waitlist') }}
             @else
-              {{ $role->customLabel('register') }}
+              {{ config('clubjapo.enabled') ? '¡Inscríbete aquí!' : $role->customLabel('register') }}
             @endif
           </button>
       @elseif ($event->canSellTickets($date) || ($event->registration_url && !$event->tickets_enabled && !$event->rsvp_enabled))
@@ -2298,7 +2298,7 @@
                    it here on a free schedule would send the guest to a form that 404s. --}}
               {{ __('messages.join_waitlist') }}
             @else
-              {{ $event->areTicketsFree() ? $role->customLabel('get_tickets') : $role->customLabel('buy_tickets') }}
+              {{ config('clubjapo.enabled') ? '¡Inscríbete aquí!' : ($event->areTicketsFree() ? $role->customLabel('get_tickets') : $role->customLabel('buy_tickets')) }}
             @endif
           </button>
         @else
