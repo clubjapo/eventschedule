@@ -171,7 +171,7 @@
     {{-- Dark background with gradient orbs --}}
     <main
       id="main-content"
-      class="{{ config('clubjapo.enabled') ? 'clubjapo-ticket text-[17px] leading-[1.6]' : \"font-['Manrope'] text-[15px] leading-[1.75em]\" }} font-normal flex flex-col gap-[16px] flex-1 relative z-0 overflow-y-auto p-[16px] sm:p-[24px] focus:outline-none min-h-screen bg-[#0a0a0f] print:bg-white"
+      class="{{ config('clubjapo.enabled') ? 'clubjapo-ticket text-[17px] leading-[1.6]' : 'font-[Manrope] text-[15px] leading-[1.75em]' }} font-normal flex flex-col gap-[16px] flex-1 relative z-0 overflow-y-auto p-[16px] sm:p-[24px] focus:outline-none min-h-screen bg-[#0a0a0f] print:bg-white"
       tabindex="0"
     >
       {{-- Animated gradient orbs (hidden in print and embed) --}}
