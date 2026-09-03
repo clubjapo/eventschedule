@@ -3659,6 +3659,13 @@
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Se mostrará como invitación pública en la página del evento.</p>
                             <x-input-error class="mt-2" :messages="$errors->get('whatsapp_group_url')" />
                         </div>
+                        <div>
+                            <x-input-label for="route_url" value="Enlace de la ruta en Google Maps" />
+                            <x-text-input id="route_url" name="route_url" type="url" class="mt-1 block w-full"
+                                v-model="event.route_url" placeholder="https://www.google.com/maps/dir/..." autocomplete="off" />
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Este enlace se usará en el botón público “Ver la ruta”.</p>
+                            <x-input-error class="mt-2" :messages="$errors->get('route_url')" />
+                        </div>
                         @endif
                     </div>
                 </div>

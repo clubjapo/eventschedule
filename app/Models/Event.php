@@ -67,6 +67,7 @@ class Event extends Model
         'short_description_en',
         'event_url',
         'whatsapp_group_url',
+        'route_url',
         'event_password',
         'is_private',
         'is_draft',

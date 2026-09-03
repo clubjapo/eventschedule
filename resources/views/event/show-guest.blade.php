@@ -878,8 +878,8 @@
         </div>
         @endif
 
-        @if (config('clubjapo.enabled') && $event->venue && $event->venue->bestAddress())
-        @php $mapsDestination = $event->venue->bestAddress(); @endphp
+        @if (config('clubjapo.enabled') && ($event->route_url || ($event->venue && $event->venue->bestAddress())))
+        @php $mapsRouteUrl = $event->route_url ?: 'https://www.google.com/maps/dir/?api=1&destination='.urlencode($event->venue->bestAddress()); @endphp
         <section class="rounded-2xl bg-zinc-950 px-6 py-6 text-white shadow-xl ring-1 ring-white/10">
           <div class="flex items-center gap-3">
             <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#e52325]" aria-hidden="true">
@@ -887,7 +887,7 @@
             </span>
             <div><p class="clubjapo-event-title text-xl font-bold">Ruta en Google Maps</p><p class="text-sm text-zinc-300">Abre la navegación y llega directo al punto de encuentro.</p></div>
           </div>
-          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="https://www.google.com/maps/dir/?api=1&destination={{ urlencode($mapsDestination) }}" target="_blank" rel="noopener noreferrer nofollow">Ver la ruta</a>
+          <a class="clubjapo-cta mt-5 flex w-full items-center justify-center rounded-xl bg-[#e52325] px-5 py-3 text-lg font-bold text-white transition hover:bg-red-700" href="{{ $mapsRouteUrl }}" target="_blank" rel="noopener noreferrer nofollow">Ver la ruta</a>
         </section>
         @endif
 
