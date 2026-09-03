@@ -111,6 +111,21 @@
     ];
 @endphp
   <script src="{{ asset('js/vue.global.prod.js') }}" {!! nonce_attr() !!}></script>
+  @if (config('clubjapo.enabled'))
+  <style {!! nonce_attr() !!}>
+    /* The selector is rendered inside the public event page but carries many fixed `text-sm`
+       utilities. Make the purchase flow comfortably readable without altering other schedules. */
+    #ticket-selector.clubjapo-ticket-selector { font-size: 17px; line-height: 1.55; }
+    #ticket-selector.clubjapo-ticket-selector h2,
+    #ticket-selector.clubjapo-ticket-selector h3,
+    #ticket-selector.clubjapo-ticket-selector h4,
+    #ticket-selector.clubjapo-ticket-selector button {
+      font-family: 'Rajdhani', Inter, sans-serif;
+    }
+    #ticket-selector.clubjapo-ticket-selector .text-sm { font-size: 1rem; }
+    #ticket-selector.clubjapo-ticket-selector .text-xs { font-size: .875rem; }
+  </style>
+  @endif
   @if ($event->country_code_phone)
   <link rel="stylesheet" href="{{ asset('vendor/intl-tel-input/css/intlTelInput.css') }}">
   <style {!! nonce_attr() !!}>
@@ -1175,7 +1190,7 @@
 @if ($event->hasAllocatedSeating())
     @vite('resources/js/seating-picker.js')
 @endif
-<div id="ticket-selector">
+<div id="ticket-selector" class="{{ config('clubjapo.enabled') ? 'clubjapo-ticket-selector' : '' }}">
     @if (! auth()->check() && config('clubjapo.enabled'))
     <div class="rounded-2xl border border-gray-200 bg-white p-6 text-center text-gray-900 shadow-xl sm:border-red-900/50 sm:bg-zinc-950 sm:text-white sm:shadow-2xl">
         <h2 class="text-xl font-bold">Inicia sesión para obtener entradas</h2>

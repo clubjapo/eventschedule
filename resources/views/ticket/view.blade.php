@@ -28,6 +28,31 @@
 
         <link href="/vendor/manrope/manrope.css" rel="stylesheet">
         <style {!! nonce_attr() !!}>
+            @if (config('clubjapo.enabled'))
+            @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
+
+            /* The ticket is an independent page and previously forced Manrope at 15px,
+               bypassing the ClubJapo event styling entirely. Keep Inter for legibility,
+               but give its headings and actions the shared ClubJapo voice. */
+            .clubjapo-ticket {
+                font-family: 'Inter', sans-serif;
+                font-size: 17px;
+                line-height: 1.6;
+            }
+            .clubjapo-ticket h1,
+            .clubjapo-ticket h2,
+            .clubjapo-ticket h3,
+            .clubjapo-ticket button,
+            .clubjapo-ticket [role="button"] {
+                font-family: 'Rajdhani', 'Inter', sans-serif;
+            }
+            .clubjapo-ticket .text-\[10px\] { font-size: 12px; }
+            .clubjapo-ticket .text-\[11px\] { font-size: 13px; }
+            .clubjapo-ticket .text-\[12px\] { font-size: 14px; }
+            .clubjapo-ticket .text-\[13px\] { font-size: 15px; }
+            .clubjapo-ticket .text-\[14px\] { font-size: 16px; }
+            @endif
+
             /* Animations */
             @keyframes pulse-slow {
                 0%, 100% { opacity: 0.6; transform: scale(1); }
@@ -146,7 +171,7 @@
     {{-- Dark background with gradient orbs --}}
     <main
       id="main-content"
-      class="font-['Manrope'] text-[15px] font-normal leading-[1.75em] flex flex-col gap-[16px] flex-1 relative z-0 overflow-y-auto p-[16px] sm:p-[24px] focus:outline-none min-h-screen bg-[#0a0a0f] print:bg-white"
+      class="{{ config('clubjapo.enabled') ? 'clubjapo-ticket text-[17px] leading-[1.6]' : \"font-['Manrope'] text-[15px] leading-[1.75em]\" }} font-normal flex flex-col gap-[16px] flex-1 relative z-0 overflow-y-auto p-[16px] sm:p-[24px] focus:outline-none min-h-screen bg-[#0a0a0f] print:bg-white"
       tabindex="0"
     >
       {{-- Animated gradient orbs (hidden in print and embed) --}}
