@@ -740,7 +740,10 @@
 
     </script>
 
-    @include('partials.theme-script', ['variants' => $themeVariants ?? false])
+    @include('partials.theme-script', [
+        'variants' => $themeVariants ?? false,
+        'forceTheme' => $forceTheme ?? null,
+    ])
 
     {{ isset($head) ? $head : '' }}
 

@@ -17,6 +17,13 @@
 --}}
 @php
     $variants = $variants ?? false;
+    // ClubJapo's admin portal has one deliberate dark red/black treatment. It
+    // must not inherit an individual phone's light-mode preference, otherwise
+    // editing an event and the admin dashboard use a different visual system
+    // from the desktop portal. Other installations remain user-selectable.
+    $forceTheme = in_array(($forceTheme ?? null), ['light', 'dark'], true)
+        ? $forceTheme
+        : null;
     // Built here rather than inlined into @json below: a multi-line array literal inside the
     // directive truncates. These are the allow-list setThemeVariant() validates against, so a
     // palette present in config but missing here would render a swatch that silently refuses
@@ -35,6 +42,7 @@
     (function() {
         var KEY = 'theme', KEY_LIGHT = 'themeLight', KEY_DARK = 'themeDark';
         var VARIANTS = @json($variants);
+        var FORCE_THEME = @json($forceTheme);
         var LIGHT = @json($lightVariants);
         var DARK = @json($darkVariants);
         var DEFAULT_LIGHT = 'mist', DEFAULT_DARK = 'midnight';
@@ -46,7 +54,7 @@
             return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
 
-        function mode() { return get(KEY) || 'system'; }
+        function mode() { return FORCE_THEME || get(KEY) || 'system'; }
 
         // The brightness actually rendering: an explicit light/dark, or the OS
         // preference under 'system'. Drives which palette row the picker shows.
@@ -70,12 +78,12 @@
         }
 
         // ?dark=true pins dark mode, for embeds on a third-party page.
-        var forced = false;
+        var forced = !!FORCE_THEME;
         try {
-            forced = new URLSearchParams(window.location.search).get('dark') === 'true';
+            forced = forced || new URLSearchParams(window.location.search).get('dark') === 'true';
         } catch (e) {}
 
-        apply(forced ? 'dark' : mode());
+        apply(forced ? (FORCE_THEME || 'dark') : mode());
 
         if (!forced) {
             var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -99,6 +107,7 @@
         window.getThemeVariant = function(b) { return variantFor(b || brightness()); };
 
         window.setTheme = function(m) {
+            if (FORCE_THEME) return;
             set(KEY, m);
             apply(m);
             if (typeof window.updateThemeButtons === 'function') window.updateThemeButtons();
