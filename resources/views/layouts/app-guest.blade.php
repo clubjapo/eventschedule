@@ -587,6 +587,10 @@
     @endphp
 
     <div id="main-content" tabindex="-1" class="flex-grow relative">
+        @if (config('clubjapo.enabled') && ! request()->embed)
+            @include('partials.clubjapo-site-header')
+        @endif
+
         {{-- The owner's announcement bar, full-bleed against the top edge so it reads as a
              page-level notice. Sitting above the language switcher also means the switcher's
              own pt-4 supplies the gap beneath the bar. Opt-in per view: see
