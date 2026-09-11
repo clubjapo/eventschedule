@@ -18,22 +18,16 @@
     .cj-forum-header__contents { display: flex; height: 160px; align-items: center; width: 100%; padding: 0 12px; }
     .cj-forum-header__brand { display: flex; width: 214px; height: 124px; align-items: center; margin-left: 65px; }
     .cj-forum-header__brand img { display: block; width: auto; height: 124px; max-width: 124px; object-fit: contain; }
-    .cj-forum-header__links { display: flex; height: 43px; align-items: center; gap: 8px; margin-left: 51px; white-space: nowrap; }
+    .cj-forum-header__links { display: flex; height: 43px; align-items: center; gap: 8px; margin-left: min(531px, 25.2vw); white-space: nowrap; }
     .cj-forum-header__links a { display: flex; align-items: center; gap: 4.5px; padding: 4px 8px; color: #d1d5db; font-family: Rajdhani, Inter, sans-serif; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; }
     .cj-forum-header__links a:hover { color: #fff; }
     .cj-forum-header__spacer { flex: 1 1 auto; min-width: 16px; }
-    .cj-forum-search { position: relative; display: flex; width: 359px; height: 43px; align-items: center; }
-    .cj-forum-search__icon { display: flex; width: 29px; height: 43px; align-items: center; justify-content: center; margin-left: 6.3px; padding: 4.5px; color: #dc2626; }
-    .cj-forum-search input { width: 267.5px; height: 39px; padding: 9px; border: 0; border-radius: 4px; background: #0a0a0a; color: #f5f5f5; font-family: Inter, "Segoe UI", sans-serif; font-size: 18px; line-height: normal; outline: none; }
-    .cj-forum-search input::placeholder { color: #878787; opacity: 1; }
-    .cj-forum-search:focus-within { outline: 1px solid #dc2626; border-radius: 4px; }
-    .cj-forum-search button { display: flex; width: 41px; height: 41px; align-items: center; justify-content: center; border: 0; background: transparent; color: #f5f5f5; padding: 9px 11.7px; }
     .cj-forum-header__account { display: flex; width: 47px; height: 47px; align-items: center; justify-content: center; overflow: hidden; margin-left: 9px; border: 1px solid transparent; border-radius: 100px; background: transparent; color: #ddd; font-family: Rajdhani, Inter, sans-serif; font-size: 18px; text-decoration: none; }
     .cj-forum-header__account:hover { border-color: #dc2626; color: #fff; }
     .cj-forum-header__account img { width: 100%; height: 100%; object-fit: cover; }
     .cj-forum-header__mobile { display: none; }
-    @media (max-width: 1100px) { .cj-forum-header__links { margin-left: 18px; gap: 2px; } .cj-forum-header__links a { font-size: 18px; padding: 4px 6px; } .cj-forum-search { width: 310px; } .cj-forum-search input { width: 220px; } }
-    @media (max-width: 767px) { .cj-forum-header, .cj-forum-header__contents { height: 64px; } .cj-forum-header__contents { padding: 0 16px; } .cj-forum-header__brand { width: auto; height: 52px; margin-left: 0; } .cj-forum-header__brand img { height: 52px; max-width: 52px; } .cj-forum-header__links, .cj-forum-search, .cj-forum-header__account { display: none; } .cj-forum-header__mobile { display: block; margin-left: auto; } .cj-forum-header__mobile summary { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; background: transparent; color: #d1d5db; list-style: none; } .cj-forum-header__mobile summary::-webkit-details-marker { display: none; } .cj-forum-header__mobile nav { position: absolute; top: 52px; right: 0; width: 264px; padding: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #0a0a0a; box-shadow: 0 18px 38px rgba(0,0,0,.48); } .cj-forum-header__mobile nav a { display: block; padding: 10px 12px; color: #d1d5db; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; } .cj-forum-header__mobile nav a:hover { background: rgba(255,255,255,.08); color: #fff; } .cj-forum-header__mobile nav a:first-child { color: #fff; } }
+    @media (max-width: 1100px) { .cj-forum-header__links { margin-left: 18px; gap: 2px; } .cj-forum-header__links a { font-size: 18px; padding: 4px 6px; } }
+    @media (max-width: 767px) { .cj-forum-header, .cj-forum-header__contents { height: 64px; } .cj-forum-header__contents { padding: 0 16px; } .cj-forum-header__brand { width: auto; height: 52px; margin-left: 0; } .cj-forum-header__brand img { height: 52px; max-width: 52px; } .cj-forum-header__links, .cj-forum-header__account { display: none; } .cj-forum-header__mobile { display: block; margin-left: auto; } .cj-forum-header__mobile summary { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; background: transparent; color: #d1d5db; list-style: none; } .cj-forum-header__mobile summary::-webkit-details-marker { display: none; } .cj-forum-header__mobile nav { position: absolute; top: 52px; right: 0; width: 264px; padding: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #0a0a0a; box-shadow: 0 18px 38px rgba(0,0,0,.48); } .cj-forum-header__mobile nav a { display: block; padding: 10px 12px; color: #d1d5db; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; } .cj-forum-header__mobile nav a:hover { background: rgba(255,255,255,.08); color: #fff; } .cj-forum-header__mobile nav a:first-child { color: #fff; } }
 </style>
 
 <header class="cj-forum-header" aria-label="Navegación principal ClubJapo">
@@ -45,18 +39,12 @@
         <nav class="cj-forum-header__links" aria-label="ClubJapo">
             <a href="https://eventos.clubjapo.com/">Eventos</a>
             <a href="https://foro.clubjapo.com/c/compraventa-vehiculos">Clasificados</a>
-            <a href="https://foro.clubjapo.com/latest">New</a>
+            <a href="https://foro.clubjapo.com/latest">Muro</a>
             <a href="https://discord.gg/btXqK7zF87" target="_blank" rel="noopener noreferrer">Discord</a>
             <a href="https://chat.whatsapp.com/KMuoVKSNSp77qV8ZpTUSD2" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </nav>
 
         <div class="cj-forum-header__spacer"></div>
-        <form action="https://foro.clubjapo.com/search" method="get" class="cj-forum-search">
-                <label for="clubjapo-header-search" class="sr-only">Buscar en ClubJapo</label>
-            <span class="cj-forum-search__icon" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></span>
-            <input id="clubjapo-header-search" name="q" type="search" placeholder="Buscar" />
-            <button type="submit" aria-label="Abrir búsqueda avanzada"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-        </form>
         <a href="{{ $clubJapoProfileUrl }}" class="cj-forum-header__account" aria-label="{{ $clubJapoUser ? 'Perfil de ' . $clubJapoUser->name : 'Entrar con ClubJapo' }}">
             @if ($clubJapoAvatar)
                 <img src="{{ $clubJapoAvatar }}" alt="">
@@ -72,7 +60,7 @@
             <nav aria-label="Menú ClubJapo">
                 <a href="https://eventos.clubjapo.com/">Eventos</a>
                 <a href="https://foro.clubjapo.com/c/compraventa-vehiculos">Clasificados</a>
-                <a href="https://foro.clubjapo.com/latest">New</a>
+                <a href="https://foro.clubjapo.com/latest">Muro</a>
                 <a href="https://discord.gg/btXqK7zF87" target="_blank" rel="noopener noreferrer">Discord</a>
                 <a href="https://chat.whatsapp.com/KMuoVKSNSp77qV8ZpTUSD2" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 <a href="{{ $clubJapoProfileUrl }}">{{ $clubJapoUser ? 'Mi perfil' : 'Entrar con ClubJapo' }}</a>
