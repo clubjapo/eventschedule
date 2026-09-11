@@ -16,9 +16,8 @@
        the same global navigation rather than merely a similar one. */
     .cj-forum-header { position: relative; z-index: 70; height: 160px; background: #0a0a0a; color: #b8b8b8; font-family: Rajdhani, Inter, sans-serif; }
     .cj-forum-header__contents { display: flex; height: 160px; align-items: center; width: 100%; padding: 0 12px; }
-    .cj-forum-header__menu { display: flex; width: 43px; height: 43px; align-items: center; justify-content: center; border: 0; background: transparent; color: #d1d5db; }
-    .cj-forum-header__brand { display: flex; width: 214px; height: 112px; align-items: center; margin-left: 22px; }
-    .cj-forum-header__brand img { display: block; width: auto; height: 112px; max-width: 112px; object-fit: contain; }
+    .cj-forum-header__brand { display: flex; width: 214px; height: 124px; align-items: center; margin-left: 65px; }
+    .cj-forum-header__brand img { display: block; width: auto; height: 124px; max-width: 124px; object-fit: contain; }
     .cj-forum-header__links { display: flex; height: 43px; align-items: center; gap: 8px; margin-left: 51px; white-space: nowrap; }
     .cj-forum-header__links a { display: flex; align-items: center; gap: 4.5px; padding: 4px 8px; color: #d1d5db; font-family: Rajdhani, Inter, sans-serif; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; }
     .cj-forum-header__links a:hover { color: #fff; }
@@ -34,14 +33,11 @@
     .cj-forum-header__account img { width: 100%; height: 100%; object-fit: cover; }
     .cj-forum-header__mobile { display: none; }
     @media (max-width: 1100px) { .cj-forum-header__links { margin-left: 18px; gap: 2px; } .cj-forum-header__links a { font-size: 18px; padding: 4px 6px; } .cj-forum-search { width: 310px; } .cj-forum-search input { width: 220px; } }
-    @media (max-width: 767px) { .cj-forum-header, .cj-forum-header__contents { height: 64px; } .cj-forum-header__contents { padding: 0 16px; } .cj-forum-header__menu { width: 40px; height: 40px; } .cj-forum-header__brand { width: auto; height: 48px; margin-left: 14px; } .cj-forum-header__brand img { height: 48px; max-width: 48px; } .cj-forum-header__links, .cj-forum-search, .cj-forum-header__account { display: none; } .cj-forum-header__mobile { display: block; margin-left: auto; } .cj-forum-header__mobile summary { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; background: transparent; color: #d1d5db; list-style: none; } .cj-forum-header__mobile summary::-webkit-details-marker { display: none; } .cj-forum-header__mobile nav { position: absolute; top: 52px; right: 0; width: 264px; padding: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #0a0a0a; box-shadow: 0 18px 38px rgba(0,0,0,.48); } .cj-forum-header__mobile nav a { display: block; padding: 10px 12px; color: #d1d5db; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; } .cj-forum-header__mobile nav a:hover { background: rgba(255,255,255,.08); color: #fff; } .cj-forum-header__mobile nav a:first-child { color: #fff; } }
+    @media (max-width: 767px) { .cj-forum-header, .cj-forum-header__contents { height: 64px; } .cj-forum-header__contents { padding: 0 16px; } .cj-forum-header__brand { width: auto; height: 52px; margin-left: 0; } .cj-forum-header__brand img { height: 52px; max-width: 52px; } .cj-forum-header__links, .cj-forum-search, .cj-forum-header__account { display: none; } .cj-forum-header__mobile { display: block; margin-left: auto; } .cj-forum-header__mobile summary { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; background: transparent; color: #d1d5db; list-style: none; } .cj-forum-header__mobile summary::-webkit-details-marker { display: none; } .cj-forum-header__mobile nav { position: absolute; top: 52px; right: 0; width: 264px; padding: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #0a0a0a; box-shadow: 0 18px 38px rgba(0,0,0,.48); } .cj-forum-header__mobile nav a { display: block; padding: 10px 12px; color: #d1d5db; font-size: 20px; font-weight: 500; line-height: 28px; text-decoration: none; } .cj-forum-header__mobile nav a:hover { background: rgba(255,255,255,.08); color: #fff; } .cj-forum-header__mobile nav a:first-child { color: #fff; } }
 </style>
 
 <header class="cj-forum-header" aria-label="Navegación principal ClubJapo">
     <div class="cj-forum-header__contents">
-        <a href="https://foro.clubjapo.com/" class="cj-forum-header__menu" aria-label="Barra lateral ClubJapo">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </a>
         <a href="https://clubjapo.com/" class="cj-forum-header__brand" aria-label="ClubJapo">
             <img src="{{ asset('images/clubjapo-logo.png') }}" alt="ClubJapo">
         </a>
