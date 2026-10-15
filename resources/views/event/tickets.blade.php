@@ -1346,18 +1346,7 @@
         </div>
 
         @if (config('clubjapo.enabled'))
-        <div class="mb-6 grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="vehicle_make" class="block text-gray-900 dark:text-gray-100">Marca del vehículo *</label>
-                <input type="text" name="vehicle_make" id="vehicle_make" required autocomplete="off" value="{{ old('vehicle_make') }}" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-gray-900 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)] dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
-                <x-input-error class="mt-2" :messages="$errors->get('vehicle_make')" />
-            </div>
-            <div>
-                <label for="vehicle_model" class="block text-gray-900 dark:text-gray-100">Modelo del vehículo *</label>
-                <input type="text" name="vehicle_model" id="vehicle_model" required autocomplete="off" value="{{ old('vehicle_model') }}" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-gray-900 shadow-sm focus:border-[var(--brand-blue)] focus:ring-[var(--brand-blue)] dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100" />
-                <x-input-error class="mt-2" :messages="$errors->get('vehicle_model')" />
-            </div>
-        </div>
+        @include('event.partials.clubjapo-vehicle-select')
         @endif
         </div>
 

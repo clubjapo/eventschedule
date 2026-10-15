@@ -109,8 +109,7 @@ class TicketCheckoutRequest extends FormRequest
 
         if (config('clubjapo.enabled')) {
             $rules['phone'] = ['required', 'string', 'max:50'];
-            $rules['vehicle_make'] = ['required', 'string', 'max:100'];
-            $rules['vehicle_model'] = ['required', 'string', 'max:100'];
+            $rules['vehicle_public_id'] = ['required', 'string', 'regex:/^CJ-[0-9]{6}$/'];
         } elseif ($events->contains(fn ($candidate) => $candidate->ask_phone)) {
             $rules['phone'] = $events->contains(fn ($candidate) => $candidate->require_phone)
                 ? ['required', 'string', 'max:50']

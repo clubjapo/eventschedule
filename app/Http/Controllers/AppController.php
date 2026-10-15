@@ -538,6 +538,30 @@ class AppController extends Controller
     }
 
     /**
+     * The ClubJapo nav (partials/clubjapo-site-header.blade.php) as a raw HTML
+     * fragment, fetched by garage.clubjapo.com's Docker build so its own copy
+     * stays in sync with this one without a code change on that side — see
+     * garage-public/scripts/syncClubJapoHeader.mjs. Deliberately fetched at
+     * build time, not per visitor request: garage-public reads Firestore
+     * directly with no backend of its own, so a live cross-service call on
+     * every public page view would add latency and a new failure mode for a
+     * static nav that changes rarely. showAccount=false because garage-public
+     * has no session of its own — nothing to show a login link or avatar for
+     * there (see the partial's own doc comment).
+     */
+    public function clubJapoHeaderPartial()
+    {
+        abort_unless(config('clubjapo.enabled'), 404);
+
+        $html = view('partials.clubjapo-site-header', ['showAccount' => false])->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
+    }
+
+    /**
      * The web app manifest, which is per host rather than per install.
      *
      * Served from a route rather than as public/manifest.webmanifest because it cannot be one

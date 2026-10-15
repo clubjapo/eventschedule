@@ -19,6 +19,7 @@ use App\Models\TicketWaitlist;
 use App\Models\User;
 use App\Rules\NoFakeEmail;
 use App\Services\AuditService;
+use App\Services\ClubJapoVehicleCollection;
 use App\Services\EmailService;
 use App\Services\InstallmentService;
 use App\Services\PassBookingService;
@@ -41,11 +42,52 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Stripe\StripeClient;
 
 class TicketController extends Controller
 {
     use \App\Traits\HandlesSaleStatusActions;
+
+    private function resolveClubJapoVehicle(Request $request): void
+    {
+        if (! config('clubjapo.enabled')) {
+            return;
+        }
+
+        $user = auth()->user();
+        if (! $user || ! $user->discourse_user_id) {
+            throw ValidationException::withMessages([
+                'vehicle_public_id' => 'Entra con tu cuenta del foro para seleccionar un coche de tu colección.',
+            ]);
+        }
+
+        try {
+            $vehicle = app(ClubJapoVehicleCollection::class)->findForUser(
+                $user,
+                (string) $request->input('vehicle_public_id', '')
+            );
+        } catch (\RuntimeException $exception) {
+            report($exception);
+            throw ValidationException::withMessages([
+                'vehicle_public_id' => 'No podemos consultar tu colección ahora. Inténtalo de nuevo en unos minutos.',
+            ]);
+        }
+
+        if (! $vehicle) {
+            throw ValidationException::withMessages([
+                'vehicle_public_id' => 'Elige un coche de tu colección de ClubJapo Studio.',
+            ]);
+        }
+
+        // Ignore any client-supplied make/model. Persist the current snapshot
+        // and stable public ID returned by Studio for this forum identity.
+        $request->merge([
+            'vehicle_public_id' => $vehicle['publicId'],
+            'vehicle_make' => $vehicle['make'],
+            'vehicle_model' => $vehicle['model'],
+        ]);
+    }
 
     public function tickets()
     {
@@ -1144,6 +1186,8 @@ class TicketController extends Controller
             session()->flash('cart_submitted', true);
         }
 
+        $this->resolveClubJapoVehicle($request);
+
         foreach ($legs as $index => $leg) {
             // canSellTickets() below reads both relations; without this they lazy-load on the
             // checkout POST.
@@ -1697,6 +1741,7 @@ class TicketController extends Controller
         $sale->phone = $request->input('phone') ? strip_tags(trim($request->input('phone'))) : null;
         $sale->vehicle_make = $request->input('vehicle_make') ? strip_tags(trim($request->input('vehicle_make'))) : null;
         $sale->vehicle_model = $request->input('vehicle_model') ? strip_tags(trim($request->input('vehicle_model'))) : null;
+        $sale->vehicle_public_id = $request->input('vehicle_public_id');
         $sale->event_date = $leg['event_date'];
         $sale->subdomain = $subdomain;
         $sale->event_id = $event->id;
@@ -2255,8 +2300,7 @@ class TicketController extends Controller
 
         if (config('clubjapo.enabled')) {
             $rules['phone'] = ['required', 'string', 'max:50'];
-            $rules['vehicle_make'] = ['required', 'string', 'max:100'];
-            $rules['vehicle_model'] = ['required', 'string', 'max:100'];
+            $rules['vehicle_public_id'] = ['required', 'string', 'regex:/^CJ-[0-9]{6}$/'];
         }
 
         $event = Event::find(UrlUtils::decodeId($request->event_id));
@@ -2277,6 +2321,7 @@ class TicketController extends Controller
         }
 
         $request->validate($rules);
+        $this->resolveClubJapoVehicle($request);
 
         // Turnstile CAPTCHA validation
         if (\App\Utils\TurnstileUtils::isActiveForRequest()) {
@@ -2398,6 +2443,7 @@ class TicketController extends Controller
                 $sale->phone = $request->input('phone') ? strip_tags(trim($request->input('phone'))) : null;
                 $sale->vehicle_make = $request->input('vehicle_make') ? strip_tags(trim($request->input('vehicle_make'))) : null;
                 $sale->vehicle_model = $request->input('vehicle_model') ? strip_tags(trim($request->input('vehicle_model'))) : null;
+                $sale->vehicle_public_id = $request->input('vehicle_public_id');
                 $sale->event_date = $request->input('event_date');
                 $sale->subdomain = $subdomain;
                 $sale->event_id = $event->id;
@@ -2467,6 +2513,7 @@ class TicketController extends Controller
                         $guestSale->phone = ! empty($guestData['phone']) ? strip_tags(trim($guestData['phone'])) : null;
                         $guestSale->vehicle_make = $sale->vehicle_make;
                         $guestSale->vehicle_model = $sale->vehicle_model;
+                        $guestSale->vehicle_public_id = $sale->vehicle_public_id;
                         $guestSale->event_date = $sale->event_date;
                         $guestSale->subdomain = $subdomain;
                         $guestSale->event_id = $event->id;

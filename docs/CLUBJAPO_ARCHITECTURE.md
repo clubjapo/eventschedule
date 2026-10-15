@@ -16,6 +16,12 @@ Cloud Run service variables: `APP_ENV=production`, `APP_URL=https://eventos.club
 
 Secret Manager references: `APP_KEY`, `DB_PASSWORD`, `DISCOURSE_CONNECT_SECRET`, SMTP credentials, payment/webhook keys, and any optional AI keys. The Cloud Run service account needs Cloud SQL Client, Secret Manager Secret Accessor, and Storage Object Admin on the dedicated assets bucket.
 
+## Vehicle collection at registration
+
+Both Studio and Event Schedule use the Discourse `external_id` as the owner key. Event Schedule requests the signed-in member's vehicles from Studio's server-only `/api/integrations/eventschedule/vehicles` endpoint, authenticated with `EVENTSCHEDULE_VEHICLES_SECRET`. The same endpoint also accepts a server-to-server `POST` so a member can add a minimal vehicle (make, model, year and generation) while registering for an event. Studio remains the canonical collection and creates the shared `CJ-XXXXXX` identifier; no secret is ever sent to a browser. Configure the same secret in both projects; `CLUBJAPO_STUDIO_API_URL` defaults to `https://studio.clubjapo.com`.
+
+RSVP and ticket checkout submit a `vehicle_public_id` (for example `CJ-123456`). Immediately before creating a sale, Event Schedule resolves that ID again for the signed-in Discourse account. It ignores submitted make/model, saves the trusted snapshot plus the stable ID in `sales`, and fails closed if Studio is unavailable. A member with no vehicle is directed to `https://studio.clubjapo.com/studio` to add one; a publicly published Garage is not required. Existing sales retain their make/model snapshots and have a null `vehicle_public_id` until a new registration is made.
+
 Cloud SQL is MySQL 8 in the same region as Cloud Run. Attach the instance to the service and job; use the Unix socket above and no database password in images. Enable automated backups and point-in-time recovery when the budget permits. Apply `php artisan migrate --force` as a one-off Cloud Run Job for each release, before shifting service traffic.
 
 The GCS disk uses Application Default Credentials from the Cloud Run service account. Keep temporary transformations in `storage/app/temp`; they are ephemeral by design. Do not use GCS for logs. Backups/imports currently hard-code Laravel's local disk and must remain disabled until moved to a separate private GCS disk.

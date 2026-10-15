@@ -212,6 +212,10 @@
                         class="w-full mb-4 rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 text-sm">
                 </template>
 
+                @if (config('clubjapo.enabled'))
+                    @include('event.partials.clubjapo-vehicle-select', ['vehicleSelectId' => 'es-cart-vehicle'])
+                @endif
+
                 {{-- The server has applied order-level gift cards since resolveOrderGiftCard(), but
                      the cart had no way to send one, so a cart buyer could not spend a card the
                      single-event form would have taken.
@@ -303,11 +307,13 @@ window.addEventListener('DOMContentLoaded', function () {
             // produced "The phone field is required" with no field anywhere on screen and no way
             // out but deleting and re-adding it. Showing an optional field costs nothing.
             asksPhone: function () {
+                if (@json(config('clubjapo.enabled'))) return true;
                 return this.legs.some(function (leg) {
                     return leg.ask_phone || ! ('ask_phone' in leg);
                 });
             },
             requiresPhone: function () {
+                if (@json(config('clubjapo.enabled'))) return true;
                 return this.legs.some(function (leg) { return leg.require_phone; });
             },
             // null rather than a figure that would mislead: when a leg predates the stored prices,

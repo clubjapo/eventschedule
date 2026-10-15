@@ -18,6 +18,8 @@ use App\Http\Controllers\BoostController;
 use App\Http\Controllers\BoxOfficeController;
 use App\Http\Controllers\CalDAVController;
 use App\Http\Controllers\CarpoolController;
+use App\Http\Controllers\ClubJapoVehicleCatalogController;
+use App\Http\Controllers\ClubJapoVehicleController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\EventbriteController;
 use App\Http\Controllers\EventController;
@@ -61,6 +63,7 @@ use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/robots.txt', [AppController::class, 'robots']);
+Route::get('/partials/clubjapo-header', [AppController::class, 'clubJapoHeaderPartial']);
 Route::get('/assets/{path}', [AssetController::class, 'show'])
     ->where('path', '.*')
     ->name('assets.show')
@@ -138,6 +141,24 @@ if (config('app.hosted') && ! config('app.is_testing')) {
         Route::post('/suggest-poll-option/{event_hash}/{poll_hash}', [EventController::class, 'suggestPollOption'])->name('event.suggest_poll_option')->middleware('throttle:20,60');
         Route::post('/event-password', [RoleController::class, 'checkEventPassword'])->name('event.check_password')->middleware('throttle:10,5');
         Route::post('/promo-code/validate', [PromoCodeController::class, 'validate'])->name('promo_code.validate')->middleware('throttle:20,1');
+        Route::post('/clubjapo/vehicles', [ClubJapoVehicleController::class, 'store'])
+            ->name('clubjapo.vehicles.store')
+            ->middleware(['auth', 'throttle:10,1']);
+        // Catalog browsing (make → model → generation → engine), read-only and
+        // throttled looser than the write above since a single pass through the
+        // picker fires up to four of these.
+        Route::get('/clubjapo/vehicles/catalog/makes', [ClubJapoVehicleCatalogController::class, 'makes'])
+            ->name('clubjapo.vehicles.catalog.makes')
+            ->middleware(['auth', 'throttle:60,1']);
+        Route::get('/clubjapo/vehicles/catalog/models', [ClubJapoVehicleCatalogController::class, 'models'])
+            ->name('clubjapo.vehicles.catalog.models')
+            ->middleware(['auth', 'throttle:60,1']);
+        Route::get('/clubjapo/vehicles/catalog/generations', [ClubJapoVehicleCatalogController::class, 'generations'])
+            ->name('clubjapo.vehicles.catalog.generations')
+            ->middleware(['auth', 'throttle:60,1']);
+        Route::get('/clubjapo/vehicles/catalog/engines', [ClubJapoVehicleCatalogController::class, 'engines'])
+            ->name('clubjapo.vehicles.catalog.engines')
+            ->middleware(['auth', 'throttle:60,1']);
         // Allocated seating, guest side. The hold token lives in the SESSION, never in the
         // payload, so one visitor cannot claim another's held seats by replaying a token.
         Route::get('/seating/state', [SeatingPickerController::class, 'state'])->name('seating.state')->middleware('throttle:120,1');
@@ -1867,6 +1888,27 @@ if (! config('app.hosted') || config('app.is_testing') || config('app.single_dom
     Route::post('/{subdomain}/seating/hold', [SeatingPickerController::class, 'hold'])->name('seating.hold')->middleware('throttle:60,1');
     Route::post('/{subdomain}/checkout', [TicketController::class, 'checkout'])->name('event.checkout')->middleware('throttle:10,1');
     Route::post('/{subdomain}/rsvp', [TicketController::class, 'rsvp'])->name('event.rsvp')->middleware('throttle:10,1');
+    // Same duplication as the seating/checkout/rsvp routes above: the subdomain copies
+    // (near line 143) only resolve on eventschedule's own hosted domain. Custom domains
+    // and selfhost — eventos.clubjapo.com included — only ever match this path-based
+    // copy, and since it's registered later it also wins route()'s name→URL lookup, so
+    // without it the vehicle-select partial built an unreachable *.eventos.clubjapo.com
+    // URL (no such DNS record exists) instead of a path under the real host.
+    Route::post('/{subdomain}/clubjapo/vehicles', [ClubJapoVehicleController::class, 'store'])
+        ->name('clubjapo.vehicles.store')
+        ->middleware(['auth', 'throttle:10,1']);
+    Route::get('/{subdomain}/clubjapo/vehicles/catalog/makes', [ClubJapoVehicleCatalogController::class, 'makes'])
+        ->name('clubjapo.vehicles.catalog.makes')
+        ->middleware(['auth', 'throttle:60,1']);
+    Route::get('/{subdomain}/clubjapo/vehicles/catalog/models', [ClubJapoVehicleCatalogController::class, 'models'])
+        ->name('clubjapo.vehicles.catalog.models')
+        ->middleware(['auth', 'throttle:60,1']);
+    Route::get('/{subdomain}/clubjapo/vehicles/catalog/generations', [ClubJapoVehicleCatalogController::class, 'generations'])
+        ->name('clubjapo.vehicles.catalog.generations')
+        ->middleware(['auth', 'throttle:60,1']);
+    Route::get('/{subdomain}/clubjapo/vehicles/catalog/engines', [ClubJapoVehicleCatalogController::class, 'engines'])
+        ->name('clubjapo.vehicles.catalog.engines')
+        ->middleware(['auth', 'throttle:60,1']);
     Route::post('/{subdomain}/waitlist/join', [WaitlistController::class, 'join'])->name('waitlist.join')->middleware('throttle:10,1');
     Route::get('/{subdomain}/checkout/success/{sale_id}', [TicketController::class, 'success'])->name('checkout.success');
     Route::get('/{subdomain}/checkout/cancel/{sale_id}', [TicketController::class, 'cancel'])->name('checkout.cancel');

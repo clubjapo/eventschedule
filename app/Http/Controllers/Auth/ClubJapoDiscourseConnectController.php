@@ -17,11 +17,13 @@ class ClubJapoDiscourseConnectController extends Controller
 {
     public function redirect(Request $request, DiscourseConnectService $service): RedirectResponse
     {
-        // A ticket buyer may open the sign-in flow from a public event. Retain
-        // only an app-local path so the callback cannot be turned into an open
-        // redirect by a crafted query string.
+        // A ticket buyer may open the sign-in flow from a public event, and a
+        // Garage visitor may open it from garage.clubjapo.com. Only an
+        // app-local path or a fully-qualified URL on an explicitly trusted
+        // ClubJapo host is retained, so the callback cannot be turned into an
+        // open redirect by a crafted query string.
         $returnTo = $request->query('return_to');
-        if (is_string($returnTo) && str_starts_with($returnTo, '/') && ! str_starts_with($returnTo, '//')) {
+        if (is_string($returnTo) && $this->isTrustedReturnTo($returnTo)) {
             $request->session()->put('url.intended', $returnTo);
         }
 
@@ -55,6 +57,20 @@ class ClubJapoDiscourseConnectController extends Controller
         AuditService::log(AuditService::AUTH_LOGIN, $user->id, 'User', $user->id, null, null, 'clubjapo_discourse_connect');
 
         return redirect()->intended(route('home', absolute: false));
+    }
+
+    private function isTrustedReturnTo(string $returnTo): bool
+    {
+        // Local app path: never protocol-relative ("//host/..." is a disguised
+        // absolute URL, not a path).
+        if (str_starts_with($returnTo, '/') && ! str_starts_with($returnTo, '//')) {
+            return true;
+        }
+
+        $host = parse_url($returnTo, PHP_URL_HOST);
+        $scheme = parse_url($returnTo, PHP_URL_SCHEME);
+
+        return $scheme === 'https' && is_string($host) && in_array($host, config('clubjapo.trusted_return_hosts', []), true);
     }
 
     /** @param array{external_id:string,email:string,username:?string,name:?string,avatar_url:?string} $claims */

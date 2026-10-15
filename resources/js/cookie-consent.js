@@ -1,10 +1,11 @@
 const STORAGE_KEY = 'cookie_consent';
+const SHARED_COOKIE = 'cj_cookie_consent';
 const GRANTED = 'granted';
 const DENIED = 'denied';
 const VALUES = new Set([GRANTED, DENIED]);
 
 /** 180 days, in seconds. */
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 180;
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 396;
 
 const banner = () => document.querySelector('[data-cookie-consent]');
 
@@ -21,6 +22,13 @@ const notify = (value) => {
 };
 
 const read = () => {
+    const shared = document.cookie.split('; ').find((item) => item.startsWith(`${SHARED_COOKIE}=`));
+    if (shared) {
+        try {
+            const value = JSON.parse(decodeURIComponent(shared.slice(`${SHARED_COOKIE}=`.length)));
+            if (value && value.necessary === true) return value.analytics || value.marketing ? GRANTED : DENIED;
+        } catch (_) {}
+    }
     try {
         const v = localStorage.getItem(STORAGE_KEY);
         return VALUES.has(v) ? v : null;
@@ -55,6 +63,12 @@ const writeCookie = (value) => {
     const domain = cookieDomain();
     const scope = domain ? `; domain=${domain}` : '';
     document.cookie = `${STORAGE_KEY}=${value ?? ''}; path=/${scope}; max-age=${age}; SameSite=Lax${secure}`;
+    if (value !== null) {
+        const shared = encodeURIComponent(JSON.stringify({ necessary: true, analytics: value === GRANTED, marketing: value === GRANTED, ts: new Date().toISOString() }));
+        document.cookie = `${SHARED_COOKIE}=${shared}; path=/; domain=.clubjapo.com; max-age=${age}; SameSite=Lax${secure}`;
+    } else {
+        document.cookie = `${SHARED_COOKIE}=; path=/; domain=.clubjapo.com; max-age=0; SameSite=Lax${secure}`;
+    }
 };
 
 const write = (value) => {

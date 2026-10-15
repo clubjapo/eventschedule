@@ -36,6 +36,7 @@ use App\Services\AnalyticsService;
 use App\Services\AuditService;
 use App\Services\BoostBillingService;
 use App\Services\CuratorSourceService;
+use App\Services\ClubJapoVehicleCollection;
 use App\Services\DemoService;
 use App\Services\DigitalOceanService;
 use App\Services\EmailService;
@@ -2241,6 +2242,17 @@ class RoleController extends Controller
 
         $fonts = array_unique($fonts);
 
+        $clubJapoVehicles = [];
+        $clubJapoVehiclesUnavailable = false;
+        if (config('clubjapo.enabled') && $user) {
+            try {
+                $clubJapoVehicles = app(ClubJapoVehicleCollection::class)->forUser($user);
+            } catch (\RuntimeException $exception) {
+                report($exception);
+                $clubJapoVehiclesUnavailable = true;
+            }
+        }
+
         $response = response()
             ->view($view, compact(
                 'subdomain',
@@ -2269,6 +2281,8 @@ class RoleController extends Controller
                 'feedbackCount',
                 'avgRating',
                 'publicAttendees',
+                'clubJapoVehicles',
+                'clubJapoVehiclesUnavailable',
             ));
 
         return $response;

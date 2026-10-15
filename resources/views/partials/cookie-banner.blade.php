@@ -1,7 +1,6 @@
 {{--
-    Cookie consent banner. Hidden on first render; resources/js/cookie-consent.js
-    shows it when localStorage has no 'cookie_consent' entry, and Allow/Decline
-    write the choice + flip Consent Mode v2.
+    Shared ClubJapo cookie consent. The choice is stored in cj_cookie_consent on
+    .clubjapo.com so Eventos, Studio, Comunidad, Garage, Foro and Shop agree.
 
     consent_required() covers Google Analytics, ads, Stay22 and COOKIE_CONSENT_BANNER.
     Where it is false nothing on the page needs consent: the UTM attribution cookies are
@@ -17,28 +16,34 @@
      domain-scoped one. Two same-named cookies are both sent, PHP keeps whichever comes last, and
      a later withdrawal through the banner clears only one of them: consent state becomes
      order-dependent, which is the whole thing this was meant to make deterministic. --}}
-<meta name="cookie-domain" content="{{ config('session.domain') }}">
-@if (consent_required() && (! auth()->user() || ! auth()->user()->isAdmin()))
+<meta name="cookie-domain" content=".clubjapo.com">
 <div data-cookie-consent
      hidden
-     role="region"
-     aria-live="polite"
-     aria-label="{{ __('messages.cookie_consent_banner_label') }}"
-     class="fixed inset-x-4 bottom-4 sm:left-auto sm:right-4 sm:max-w-md z-50
-            rounded-xl border border-gray-200 dark:border-gray-700
-            bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 shadow-lg p-4">
-    <p class="text-sm leading-relaxed mb-3">
-        {{ __('messages.cookie_consent_message') }}
-        <x-link :href="policy_url('cookies')">{{ __('messages.cookie_consent_learn_more') }}</x-link>
-    </p>
-    <div class="flex justify-end items-center gap-2">
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="cj-cookie-title"
+     class="cj-cookie-backdrop">
+    <section class="cj-cookie-dialog">
+        <h2 id="cj-cookie-title">Tu privacidad importa</h2>
+        <p>Usamos cookies técnicas necesarias y, si lo aceptas, cookies de analítica y publicidad. Elige una opción para continuar.</p>
+    <div class="cj-cookie-actions">
+        <button type="button" data-cookie-consent-action="granted" class="cj-cookie-primary">Aceptar todas</button>
         <button type="button" data-cookie-consent-action="denied"
-                class="ap-secondary-btn inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg font-semibold text-base text-gray-900 dark:text-gray-100 transition-all duration-200 hover:scale-105 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--brand-blue)] focus:ring-offset-2 dark:focus:ring-offset-gray-800">
-            {{ __('messages.cookie_consent_decline') }}
+                class="cj-cookie-secondary">
+            Rechazar no esenciales
         </button>
-        <x-brand-button type="button" data-cookie-consent-action="granted">
-            {{ __('messages.cookie_consent_accept') }}
-        </x-brand-button>
+        <button type="button" data-cookie-consent-action="denied" class="cj-cookie-secondary">Configurar</button>
     </div>
+    </section>
 </div>
-@endif
+
+<style {!! nonce_attr() !!}>
+    .cj-cookie-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0,0,0,.78); backdrop-filter: blur(5px); }
+    .cj-cookie-backdrop[hidden] { display: none; }
+    .cj-cookie-dialog { width: min(100%, 35rem); border: 1px solid rgba(239,68,68,.6); border-radius: 1rem; padding: 1.5rem; color: #f5f5f5; background: #0a0a0a; box-shadow: 0 25px 80px rgba(0,0,0,.8); font-family: Rajdhani, "Segoe UI", sans-serif; }
+    .cj-cookie-dialog h2 { margin: 0; color: #dc2626; font-size: 1.6rem; line-height: 1.25; font-weight: 800; }
+    .cj-cookie-dialog p { margin: .25rem 0 0; color: #d4d4d8; font-size: 1rem; line-height: 1.5; }
+    .cj-cookie-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+    .cj-cookie-actions button { border: 1px solid rgba(255,255,255,.2); border-radius: .7rem; padding: .75rem 1rem; color: #fff; background: rgba(255,255,255,.06); font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .cj-cookie-actions .cj-cookie-primary { border-color: #dc2626; background: #dc2626; }
+</style>

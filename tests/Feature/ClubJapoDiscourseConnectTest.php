@@ -60,6 +60,41 @@ class ClubJapoDiscourseConnectTest extends TestCase
         $this->assertNull(session('url.intended'));
     }
 
+    public function test_sign_in_rejects_a_return_url_on_an_untrusted_host(): void
+    {
+        $this->get(route('auth.clubjapo', ['return_to' => 'https://attacker.example/steal']))
+            ->assertRedirectContains('https://foro.clubjapo.com/session/sso_provider');
+
+        $this->assertNull(session('url.intended'));
+    }
+
+    public function test_sign_in_can_return_a_garage_visitor_to_garage_clubjapo_com(): void
+    {
+        $returnTo = 'https://garage.clubjapo.com/CJ-313019';
+
+        $this->get(route('auth.clubjapo', ['return_to' => $returnTo]))
+            ->assertRedirectContains('https://foro.clubjapo.com/session/sso_provider');
+
+        $this->assertSame($returnTo, session('url.intended'));
+    }
+
+    public function test_header_partial_is_served_without_an_account_slot_for_garage_public(): void
+    {
+        $response = $this->get('/partials/clubjapo-header');
+
+        $response->assertOk();
+        $response->assertSee('cj-forum-header', false);
+        $response->assertDontSee('cj-forum-header__account', false);
+        $response->assertDontSee('Entrar con ClubJapo');
+    }
+
+    public function test_header_partial_is_not_found_when_clubjapo_mode_is_disabled(): void
+    {
+        config(['clubjapo.enabled' => false]);
+
+        $this->get('/partials/clubjapo-header')->assertNotFound();
+    }
+
     public function test_clubjapo_homepage_opens_the_public_clubjapo_schedule(): void
     {
         $this->get('/')

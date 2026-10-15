@@ -24,6 +24,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libfreetype6-de
     && sed -ri 's!DocumentRoot /var/www/html!DocumentRoot /var/www/html/public!' /etc/apache2/sites-available/000-default.conf
 COPY --from=dependencies /app/vendor ./vendor
 COPY . .
+RUN php -l app/Services/ClubJapoVehicleCollection.php \
+    && php -l app/Http/Controllers/ClubJapoVehicleController.php \
+    && php -l app/Http/Controllers/RoleController.php \
+    && php -l app/Http/Controllers/TicketController.php \
+    && php -l app/Http/Requests/TicketCheckoutRequest.php \
+    && php -l database/migrations/2026_09_25_000000_add_vehicle_public_id_to_sales_table.php
 COPY --from=assets /app/public/build ./public/build
 RUN mkdir -p storage/logs storage/app/temp storage/framework/cache/data storage/framework/cache/htmlpurifier storage/framework/sessions \
     && chown -R www-data:www-data storage bootstrap/cache \
