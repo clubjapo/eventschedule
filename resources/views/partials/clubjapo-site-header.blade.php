@@ -72,7 +72,7 @@
             </details>
             <a href="https://eventos.clubjapo.com/">Eventos</a>
             <a href="https://garage.clubjapo.com/">Garage</a>
-            <a href="https://shop.clubjapo.com/collections/all">Shop</a>
+            <a href="https://shop.clubjapo.com/">Shop</a>
             <a href="https://foro.clubjapo.com/c/compraventa-vehiculos">Clasificados</a>
         </nav>
 
@@ -102,7 +102,7 @@
                 </details>
                 <a href="https://eventos.clubjapo.com/">Eventos</a>
                 <a href="https://garage.clubjapo.com/">Garage</a>
-                <a href="https://shop.clubjapo.com/collections/all">Shop</a>
+                <a href="https://shop.clubjapo.com/">Shop</a>
                 <a href="https://foro.clubjapo.com/c/compraventa-vehiculos">Clasificados</a>
                 @if ($showAccount)
                     <a href="{{ $clubJapoProfileUrl }}">{{ $clubJapoUser ? 'Mi perfil' : 'Entrar con ClubJapo' }}</a>
