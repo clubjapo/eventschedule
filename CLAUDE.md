@@ -1,5 +1,12 @@
 # CLAUDE.md
 
+Lee primero `AGENTS.md`: sus reglas de ClubJapo (fuente de verdad y despliegues) mandan sobre lo que diga este archivo.
+
+@AGENTS.md
+
+---
+
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
