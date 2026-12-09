@@ -1,0 +1,46 @@
+# Release de Eventos (servicio eventschedule-web) desde git.
+# Lo lanza un trigger de Cloud Build al hacer push a clubjapo-integration
+# (ver docs/DEPLOY_FROM_GIT.md). Construye exactamente ese commit con el mismo
+# docker build que los releases manuales, etiqueta imagen y revisión con
+# git-<sha corto> y despliega SIN tráfico. Migraciones, tráfico y el job del
+# scheduler siguen siendo pasos manuales (ver el documento).
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: eventschedule-web
+  _IMAGE_REPO: europe-west1-docker.pkg.dev/${PROJECT_ID}/eventschedule/eventschedule-web
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --network=cloudbuild
+      - --no-cache
+      - -t
+      - ${_IMAGE_REPO}:git-${SHORT_SHA}
+      - --label
+      - org.opencontainers.image.revision=${COMMIT_SHA}
+      - --label
+      - org.opencontainers.image.source=https://github.com/clubjapo/eventschedule
+      - .
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, '${_IMAGE_REPO}:git-${SHORT_SHA}']
+  - id: deploy-no-traffic
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE_REPO}:git-${SHORT_SHA}
+      - --region=${_REGION}
+      - --project=${PROJECT_ID}
+      - --revision-suffix=git-${SHORT_SHA}
+      - --tag=git-${SHORT_SHA}
+      - --update-labels=git-sha=${SHORT_SHA}
+      - --no-traffic
+      - --quiet
+images:
+  - ${_IMAGE_REPO}:git-${SHORT_SHA}
