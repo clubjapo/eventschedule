@@ -128,7 +128,9 @@ class SecurityHeaders
                     'unpkg.com', 'js.sentry-cdn.com'],
                 $isLocal ? [] : ['browser.sentry-cdn.com'],
                 ['*.sentry.io', 'challenges.cloudflare.com', 'cdn.jsdelivr.net',
-                    'cdn.onesignal.com', '*.onesignal.com'],
+                    'cdn.onesignal.com', '*.onesignal.com',
+                    // Aviso de cookies común de ClubJapo (partials/cookie-banner.blade.php).
+                    'studio.clubjapo.com'],
             ),
 
             'style-src' => array_merge(

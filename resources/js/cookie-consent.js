@@ -2,12 +2,10 @@ const STORAGE_KEY = 'cookie_consent';
 const SHARED_COOKIE = 'cj_cookie_consent';
 const GRANTED = 'granted';
 const DENIED = 'denied';
-const VALUES = new Set([GRANTED, DENIED]);
 
 /** 180 days, in seconds. */
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 396;
 
-const banner = () => document.querySelector('[data-cookie-consent]');
 
 /**
  * Broadcast so every consent-gated third party on the page can react without a reload.
@@ -21,20 +19,24 @@ const notify = (value) => {
     document.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: { value } }));
 };
 
+// La decisión la toma el aviso común de ClubJapo (cj-consent.js, servido por Studio) y la
+// guarda en cj_cookie_consent con v: 2. Las decisiones del aviso anterior no valen.
 const read = () => {
     const shared = document.cookie.split('; ').find((item) => item.startsWith(`${SHARED_COOKIE}=`));
-    if (shared) {
-        try {
-            const value = JSON.parse(decodeURIComponent(shared.slice(`${SHARED_COOKIE}=`.length)));
-            if (value && value.necessary === true) return value.analytics || value.marketing ? GRANTED : DENIED;
-        } catch (_) {}
-    }
+    if (!shared) return null;
     try {
-        const v = localStorage.getItem(STORAGE_KEY);
-        return VALUES.has(v) ? v : null;
+        const value = JSON.parse(decodeURIComponent(shared.slice(`${SHARED_COOKIE}=`.length)));
+        if (!value || value.v !== 2) return null;
+        if (value.exp && !(Date.parse(value.exp) > Date.now())) return null;
+        return value.analytics || value.marketing ? GRANTED : DENIED;
     } catch (_) {
         return null;
     }
+};
+
+const fromShared = (consent) => {
+    if (!consent) return null;
+    return consent.analytics || consent.marketing ? GRANTED : DENIED;
 };
 
 /**
@@ -63,22 +65,7 @@ const writeCookie = (value) => {
     const domain = cookieDomain();
     const scope = domain ? `; domain=${domain}` : '';
     document.cookie = `${STORAGE_KEY}=${value ?? ''}; path=/${scope}; max-age=${age}; SameSite=Lax${secure}`;
-    if (value !== null) {
-        const shared = encodeURIComponent(JSON.stringify({ necessary: true, analytics: value === GRANTED, marketing: value === GRANTED, ts: new Date().toISOString() }));
-        document.cookie = `${SHARED_COOKIE}=${shared}; path=/; domain=.clubjapo.com; max-age=${age}; SameSite=Lax${secure}`;
-    } else {
-        document.cookie = `${SHARED_COOKIE}=; path=/; domain=.clubjapo.com; max-age=0; SameSite=Lax${secure}`;
-    }
-};
-
-const write = (value) => {
-    try { localStorage.setItem(STORAGE_KEY, value); } catch (_) {}
-    writeCookie(value);
-};
-
-const clear = () => {
-    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-    writeCookie(null);
+    // cj_cookie_consent lo escribe solo el aviso común (cj-consent.js).
 };
 
 const updateGtag = (value) => {
@@ -91,39 +78,21 @@ const updateGtag = (value) => {
     });
 };
 
-const show = () => {
-    const el = banner();
-    if (!el) return;
-    el.removeAttribute('data-state');
-    el.hidden = false;
-};
-
-const hide = () => {
-    const el = banner();
-    if (!el) return;
-    el.setAttribute('data-state', 'closing');
-    setTimeout(() => {
-        el.hidden = true;
-        el.removeAttribute('data-state');
-    }, 150);
-};
-
 /** null (never answered) | 'granted' | 'denied' */
 export const readConsent = read;
 
+let last;
+const apply = (value) => {
+    writeCookie(value);
+    updateGtag(value ?? DENIED);
+    if (value !== last) notify(value);
+    last = value;
+};
+
 const init = () => {
-    const stored = read();
-
-    if (stored === null) {
-        show();
-
-        return;
-    }
-
-    // Re-assert the mirror: a visitor who answered before the cookie existed has the choice
-    // in localStorage only, and would silently lose the attribution cookies they consented
-    // to. This also rolls the 180-day window forward on every visit.
-    writeCookie(stored);
+    // Re-assert the mirror on every visit (rolls the window forward).
+    last = read();
+    writeCookie(last);
 };
 
 if (document.readyState === 'loading') {
@@ -132,26 +101,12 @@ if (document.readyState === 'loading') {
     init();
 }
 
-document.addEventListener('click', (e) => {
-    const action = e.target.closest('[data-cookie-consent-action]');
-    if (action) {
-        const value = action.getAttribute('data-cookie-consent-action');
-        if (!VALUES.has(value)) return;
-        write(value);
-        updateGtag(value);
-        notify(value);
-        hide();
-        return;
-    }
+window.addEventListener('cj:consent-changed', (e) => apply(fromShared(e.detail)));
 
-    // GDPR Article 7(3): withdrawing consent must be as easy as giving it.
-    const reopen = e.target.closest('[data-cookie-consent-reopen]');
-    if (reopen) {
-        clear();
-        updateGtag(DENIED);
-        // null, not DENIED: the stored choice is genuinely cleared, and consumers must
-        // fall back to their unconsented state rather than treat this as a fresh refusal.
-        notify(null);
-        show();
+// GDPR Article 7(3): withdrawing consent must be as easy as giving it. The privacy page's
+// button reopens the common banner, where «Rechazo y me hago VIP» withdraws it.
+document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cookie-consent-reopen]')) {
+        window.dispatchEvent(new Event('cj:open-cookie-settings'));
     }
 });
