@@ -101,6 +101,27 @@ acreditan por sí solos la ausencia de invocadores manuales o externos.
 La auditoría se hizo en solo lectura y no ejecutó Laravel ni modificó
 Cloud Run, Cloud Scheduler o la base de datos.
 
+## Promoción del scheduler de Eventos · 2026-12-21
+
+A las 17:18 CET se actualizó únicamente la imagen de
+`eventschedule-scheduler` al digest validado de `git-152905c` indicado en
+la auditoría anterior. Antes del cambio se comprobó que no había
+ejecuciones en curso. La última, `eventschedule-scheduler-jz5r5`, había
+terminado correctamente a las 17:15:21 CET. Cloud Run confirmó la
+generación 3, con el comando `php` y los argumentos `artisan` y
+`schedule:run`.
+
+Cloud Scheduler registró el intento automático de las 17:30 CET.
+La [primera ejecución](https://console.cloud.google.com/run/jobs/executions/details/europe-west1/eventschedule-scheduler-5k7qk?project=clubjapo-events-production)
+se creó a las 17:30:05 y terminó a las 17:31:10 CET con una tarea
+correcta. La ejecución confirmó el digest validado y los mismos
+argumentos. El Scheduler siguió habilitado con su cadencia de 15 minutos.
+
+La web mantuvo el 100 % del tráfico en `eventschedule-web-git-152905c`.
+Los dos jobs de migración conservaron sus imágenes. Para revertir el
+scheduler, restaurar solo su imagen al digest de `git-3e8a31a` indicado
+en la auditoría.
+
 ## Activación (una sola vez)
 
 1. En la consola de Cloud Build de `clubjapo-events-production`, vincular el repo
