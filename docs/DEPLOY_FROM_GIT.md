@@ -37,6 +37,45 @@ Después de cada release hay que ejecutar `npm run release:smoke:sso` en
 clubjapostudio. Si cambió la cabecera, también hay que actualizar la cabecera
 commiteada de Garage y publicar Garage.
 
+## Auditoría del scheduler y las migraciones · 2026-12-21
+
+Cloud Scheduler invoca `eventschedule-scheduler` cada 15 minutos. El job
+ejecuta `php artisan schedule:run` con `git-3e8a31a`. Las cuatro últimas
+ejecuciones consultadas, entre las 14:15 y las 15:00 UTC, terminaron
+correctamente. La web recibe el 100 % del tráfico en `git-152905c`.
+
+La [comparación de los dos commits](https://github.com/clubjapo/eventschedule/compare/3e8a31a...152905c)
+solo contiene tres cambios del aviso de cookies: el middleware HTTP
+`SecurityHeaders.php` añade el dominio de Studio a la directiva CSP
+`script-src`, y se actualizan el JavaScript y la plantilla del banner.
+La comparación estática confirmó que el registro de tareas de Laravel
+(`routes/console.php`), los comandos, el arranque, las dependencias, el
+Dockerfile y las migraciones coinciden.
+
+| Imagen | Digest de Artifact Registry |
+|---|---|
+| Scheduler actual, `git-3e8a31a` | `sha256:b45f330830e8f5951d7a987baa41327cc1dcc1cfda48f94efcca08b688232b00` |
+| Candidata, `git-152905c` | `sha256:793ae2d9f892e62c595932d90a238f592faa7b22efb90e69270dda1e15690e64` |
+
+La candidata corresponde al [build de GitHub](https://console.cloud.google.com/cloud-build/builds;region=europe-west1/38eae078-0944-4fb9-abb8-048e70837da7?project=clubjapo-events-production) y su digest coincide con la revisión web activa.
+Tras una aprobación separada para producción, validar `php artisan schedule:list`
+en un entorno aislado con la imagen candidata. Comprobar que la web sigue
+en el mismo digest y que no hay una ejecución del scheduler en curso.
+Actualizar únicamente la imagen del job por digest y comprobar la
+siguiente ejecución automática, su configuración y sus logs. Si falla,
+restaurar el digest anterior. Esta alineación no requiere migraciones.
+
+| Job de migración | Última ejecución visible (UTC) | Propuesta |
+|---|---|---|
+| `eventschedule-migrate` | 25 sep 2026, 14:16, correcta | Conservar. Sigue siendo el punto de entrada manual del procedimiento de release. Antes de usarlo, fijar por digest la imagen validada del release que trae la migración. |
+| `eventschedule-migrate-booking-details` | 2 sep 2026, 00:04, correcta | Candidato a retirada. Fue una migración puntual y no aparece en los procedimientos ni workflows actuales. Confirmar con el responsable que no hay invocadores externos antes de retirarlo. |
+
+Ninguno de los dos jobs era destino de las programaciones revisadas en
+`europe-west1`. El historial visible y las referencias en GitHub no
+acreditan por sí solos la ausencia de invocadores manuales o externos.
+La auditoría se hizo en solo lectura y no ejecutó Laravel ni modificó
+Cloud Run, Cloud Scheduler o la base de datos.
+
 ## Activación (una sola vez)
 
 1. En la consola de Cloud Build de `clubjapo-events-production`, vincular el repo
