@@ -65,6 +65,22 @@ Actualizar únicamente la imagen del job por digest y comprobar la
 siguiente ejecución automática, su configuración y sus logs. Si falla,
 restaurar el digest anterior. Esta alineación no requiere migraciones.
 
+**Frecuencia del scheduler.** La programación de cada 15 minutos no coincide
+con `docs/DEPLOY_GCP.md`, que indica invocar el job cada minuto. Laravel solo
+ejecuta las tareas que vencen en el minuto en que corre `schedule:run`, así que
+con la cadencia actual:
+
+- Las tareas `everyMinute()` (`process-queue` y `process-scheduled-newsletters`)
+  y `everyFiveMinutes()` (`retry-failed-jobs`, `app-sync-curator-sources`) solo
+  se ejecutan cada 15 minutos.
+- Las tareas horarias y diarias, como `charge-installments` y los recordatorios,
+  solo se ejecutan si el job arranca dentro del minuto :00. Un arranque lento
+  que pase al minuto :01 las salta hasta la hora siguiente.
+
+Esto ya ocurría antes de esta auditoría y no depende de la imagen. Antes de
+cambiar la programación a cada minuto, revisar en los logs si alguna ejecución
+en punto ha empezado después del minuto :00 y confirmar el coste.
+
 | Job de migración | Última ejecución visible (UTC) | Propuesta |
 |---|---|---|
 | `eventschedule-migrate` | 25 sep 2026, 14:16, correcta | Conservar. Sigue siendo el punto de entrada manual del procedimiento de release. Antes de usarlo, fijar por digest la imagen validada del release que trae la migración. |
