@@ -58,8 +58,17 @@ Dockerfile y las migraciones coinciden.
 | Candidata, `git-152905c` | `sha256:793ae2d9f892e62c595932d90a238f592faa7b22efb90e69270dda1e15690e64` |
 
 La candidata corresponde al [build de GitHub](https://console.cloud.google.com/cloud-build/builds;region=europe-west1/38eae078-0944-4fb9-abb8-048e70837da7?project=clubjapo-events-production) y su digest coincide con la revisión web activa.
-Tras una aprobación separada para producción, validar `php artisan schedule:list`
-en un entorno aislado con la imagen candidata. Comprobar que la web sigue
+Se ejecutó `php artisan schedule:list --no-ansi` en ambas imágenes por
+digest en contenedores Docker locales sin red, sin credenciales de
+producción, con clave Laravel de prueba, caché en memoria y SQLite
+`:memory:`. Ambas devolvieron 37 tareas en el mismo orden, con nombres
+o referencias de cierre y expresiones cron idénticos. Para comparar se
+omitió solo el dato variable `Next Due` y se normalizaron espacios y
+puntos de relleno. SHA-256 del listado normalizado:
+`3468cfaa53492a61273fb458c23fa89e919957683fdef2440c3a32a92cce7d33`.
+La prueba enumeró las tareas sin ejecutarlas.
+
+Tras una aprobación separada para producción, comprobar que la web sigue
 en el mismo digest y que no hay una ejecución del scheduler en curso.
 Actualizar únicamente la imagen del job por digest y comprobar la
 siguiente ejecución automática, su configuración y sus logs. Si falla,
