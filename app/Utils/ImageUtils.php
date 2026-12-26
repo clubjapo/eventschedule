@@ -145,6 +145,72 @@ class ImageUtils
         return $value;
     }
 
+    /** Width of the light copy of a flyer that public pages show. */
+    public const LIGHT_WIDTH = 1000;
+
+    /**
+     * URL of the light copy of a stored flyer, for showing it on a page.
+     *
+     * Only the GCS proxy route (AssetController) can produce that copy. On any other
+     * disk, or for a format it does not convert, this returns the URL unchanged.
+     */
+    public static function lightUrl(?string $url): string
+    {
+        if (! $url || config('filesystems.default') !== 'gcs') {
+            return (string) $url;
+        }
+
+        $base = rtrim(config('filesystems.disks.gcs.url'), '/').'/';
+        if (! str_starts_with($url, $base) || ! self::hasLightCopy(substr($url, strlen($base)))) {
+            return $url;
+        }
+
+        return $url.'?w='.self::LIGHT_WIDTH;
+    }
+
+    /** Whether the asset route offers a light copy of this stored file. */
+    public static function hasLightCopy(string $path): bool
+    {
+        return (bool) preg_match('/^flyer_[a-z0-9]+\.(png|jpe?g|webp)$/', $path);
+    }
+
+    /**
+     * Light JPEG copy of an image, at most LIGHT_WIDTH pixels wide. Transparent areas
+     * become white. Returns null when the image cannot be decoded, is too large to
+     * decode safely, or would not get any smaller.
+     */
+    public static function lightJpeg(string $imageData, int $quality = 82): ?string
+    {
+        $info = @getimagesizefromstring($imageData);
+        // Same decode ceiling as resizeImageToMax().
+        if ($info === false || ($info[0] * $info[1]) > 16_000_000) {
+            return null;
+        }
+
+        $source = @imagecreatefromstring($imageData);
+        if (! $source) {
+            return null;
+        }
+
+        [$width, $height] = $info;
+        $targetWidth = min($width, self::LIGHT_WIDTH);
+        $targetHeight = max(1, (int) round($height * $targetWidth / $width));
+
+        $target = imagecreatetruecolor($targetWidth, $targetHeight);
+        imagefill($target, 0, 0, imagecolorallocate($target, 255, 255, 255));
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+        imageinterlace($target, true);
+
+        ob_start();
+        $ok = imagejpeg($target, null, $quality);
+        $jpeg = ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($target);
+
+        return $ok && $jpeg !== '' && strlen($jpeg) < strlen($imageData) ? $jpeg : null;
+    }
+
     /**
      * Save image data to storage with proper format
      */

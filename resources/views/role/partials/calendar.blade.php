@@ -120,7 +120,7 @@
                 'utc_date' => $event->starts_at ? $event->getStartDateTime(null, false)->format('Y-m-d') : null,
                 'guest_url' => $event->getGuestUrl(isset($subdomain) ? $subdomain : '', ''),
                 'image_url' => $event->getImageUrl(),
-                'flyer_url' => $event->flyer_image_url ?: null,
+                'flyer_url' => \App\Utils\ImageUtils::lightUrl($event->flyer_image_url) ?: null,
                 'can_edit' => auth()->user() && auth()->user()->canEditEvent($event),
                 'edit_url' => auth()->user() && auth()->user()->canEditEvent($event)
                     ? (isset($role) ? app_url(route('event.edit', ['subdomain' => $role->subdomain, 'hash' => App\Utils\UrlUtils::encodeId($event->id)], false)) : app_url(route('event.edit_admin', ['hash' => App\Utils\UrlUtils::encodeId($event->id)], false)))
