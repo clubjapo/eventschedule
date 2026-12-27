@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Traits;
 use App\Models\Event;
 use App\Models\Role;
 use App\Utils\DateUtils;
+use App\Utils\ImageUtils;
 use App\Utils\UrlUtils;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -66,7 +67,7 @@ trait CalendarDataTrait
             'utc_date' => $event->starts_at ? $event->getStartDateTime(null, false)->format('Y-m-d') : null,
             'guest_url' => $event->getGuestUrl($subdomain ?? '', ''),
             'image_url' => $event->getImageUrl(),
-            'flyer_url' => $event->flyer_image_url ?: null,
+            'flyer_url' => ImageUtils::lightUrl($event->flyer_image_url) ?: null,
             'can_edit' => $canEdit,
             'edit_url' => $canEdit
                 ? ($role ? app_url(route('event.edit', ['subdomain' => $role->subdomain, 'hash' => UrlUtils::encodeId($event->id)], false)) : app_url(route('event.edit_admin', ['hash' => UrlUtils::encodeId($event->id)], false)))
